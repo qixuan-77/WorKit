@@ -1,0 +1,31 @@
+WorKit-0.1.0-win-x64.zip SHA-256 3D058B0640D05EC916B93AF4756CECA19982695974A2B3CD0656C08FCEC4434E
+desktop extraction verified all 239 files.
+offline extraction verified all 239 files.
+PASS ShellTests.Run
+PASS EditingTests.Run
+PASS Program.ScreenLayout
+PASS Program.Output
+PASS Program.Toolbar
+OCR fixtures: D:\codex_workspace\WorKit\.work\verification\offline\fixtures\20261216-065820-3161608
+OCR mixed (430x174, 367 ms)
+  原文「软件测试，Windows 2026\n编号 583729\nHello World! 中文识别。」
+  识别「软件测试，Windows 2026\n编号 583729\nHello World！ 中文识别。」
+  存在差异，以上保留原始标点、空格和换行
+OCR mosaic (430x174, 300 ms)
+  原文「软件测试，Windows 2026\nHello World! 中文识别。」
+  识别「软件测试，Windows 2026\nHello World！ 中文识别。」
+  存在差异，以上保留原始标点、空格和换行
+OCR blank (230x68, 85 ms)
+  原文「」
+  识别「」
+  逐字一致
+OCR dark (326x188, 288 ms)
+  原文「Project report 2048\n中文连续文字\n工具 Office 365 示例\nFile2026」
+  识别「Project report 2048\n中文连续文字\n工具 Office 365 示例\nFile2026」
+  逐字一致
+OCR gradient (380x76, 218 ms)
+  原文「ScreenTest2026中文识别」
+  识别「ScreenTest2026中文识别」
+  逐字一致
+PASS OcrTests.Run
+Desktop test copy: D:\codex_workspace\WorKit\.work\verification\desktop\WorKit.exe

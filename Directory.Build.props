@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <!-- SDK Source Link expects 40-character Git hashes. WorKit uses SHA-256. -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <UseSharedCompilation>false</UseSharedCompilation>
+  </PropertyGroup>
+</Project>

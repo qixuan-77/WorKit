@@ -1,0 +1,7 @@
+.work/
+artifacts/
+bin/
+obj/
+.vs/
+*.user
+WorKit.hotkey
