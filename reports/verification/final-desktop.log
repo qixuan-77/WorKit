@@ -1,0 +1,28 @@
+Virtual screen {X=0,Y=0,Width=2560,Height=3200}, monitors {X=0,Y=0,Width=2560,Height=1600} {X=0,Y=1600,Width=2560,Height=1600}
+T01 PASS pid 33584, notification icon id 1 found by shell.
+T19 notification icon removed.
+T01 PASS pid 33816, notification icon id 1 found by shell.
+T03 PASS saved Ctrl+Shift+F9, restarted, registered. Single instance PASS.
+T02 PASS global shortcut from another process.
+T14 PASS clipboard sequence unchanged on Escape.
+T04 PASS monitor 1 {X=1128,Y=708,Width=304,Height=184}
+T12 PASS WM_LBUTTONDBLCLK copied pixels and closed capture.
+T04 PASS monitor 2 {X=1128,Y=2308,Width=304,Height=184}
+T05 PASS seam y=1600 result {X=1140,Y=1500,Width=280,Height=200}
+T06 PASS seam y=1600 result {X=1140,Y=1500,Width=280,Height=200}
+T07 PASS move + lower-right resize, final region {X=1148,Y=715,Width=427,Height=258}
+T11 PASS Done button, rectangle pixels and RichEdit paste in separate test process.
+T18 before: GDI=53, USER=31, handles=392, privateMiB=18
+T18 10 selection/edit/escape or undo/copy cycles without crash or open capture. After: GDI=53, USER=31, handles=392, privateMiB=20
+OCR panel 1: length 48, expected prefix=True
+Selection changed clipboard=True, copied status=True, busy=False
+T16 PASS partial and full copy, 3 lines, Chinese, English, digits
+OCR panel 2: length 37, expected prefix=True
+T17 PASS composite after mosaic, two visible lines remain; hidden digits absent
+T10 PASS active IME committed Chinese characters from pinyin and Space.
+T09 PASS 3 undo and 3 redo, checked each text and mosaic state.
+T08 PASS pen, rectangle, ellipse, arrow, text and mosaic in PNG.
+T10 Unicode WM_CHAR input, reopened and edited, mixed glyphs exported.
+T13 PASS Save As dialog, decoded 640x360, checked all pixels: D:\codex_workspace\WorKit\.work\verification\desktop\DrawCheck-f7e9083554224ea8ba6a32e640bb4522.png
+T19 notification icon removed.
+T19 PASS WM_CLOSE, process ended and hotkey released.
