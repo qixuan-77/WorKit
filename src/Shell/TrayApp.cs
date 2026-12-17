@@ -13,6 +13,7 @@ internal sealed class TrayApp : ApplicationContext
     private readonly Icon? _icon;
     private readonly HotkeyRegistration? _registration;
     private readonly System.Windows.Forms.Timer _delay = new() { Interval = 110 };
+    private readonly HashSet<PinForm> _pins = [];
     private CaptureForm? _capture;
     private ShortcutForm? _settings;
     private Hotkey _configured;
@@ -100,7 +101,10 @@ internal sealed class TrayApp : ApplicationContext
 
         try
         {
-            _capture = new CaptureForm();
+            // Keep the pictures in the desktop snapshot, but remove transient
+            // hover controls and release any mouse capture before freezing.
+            if (_pins.Count != 0) PinForm.PrepareForCapture(_pins);
+            _capture = new CaptureForm(ShowPin);
             _capture.FormClosed += (_, _) =>
             {
                 _capture = null;
@@ -116,6 +120,31 @@ internal sealed class TrayApp : ApplicationContext
             MessageBox.Show("无法捕获当前桌面。请检查显示设置和可用内存后重试。",
                 "WorKit · 截图失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
+    }
+
+    private void ShowPin(Bitmap image, Rectangle bounds)
+    {
+        if (_exiting) throw new InvalidOperationException();
+        var pin = new PinForm();
+        try
+        {
+            _pins.Add(pin);
+            pin.FormClosed += PinClosed;
+            pin.ShowPicture(image, bounds);
+        }
+        catch
+        {
+            _pins.Remove(pin);
+            pin.Dispose();
+            throw;
+        }
+    }
+
+    private void PinClosed(object? sender, FormClosedEventArgs e)
+    {
+        var pin = (PinForm)sender!;
+        pin.FormClosed -= PinClosed;
+        _pins.Remove(pin);
     }
 
     private void OpenSettings()
@@ -159,6 +188,7 @@ internal sealed class TrayApp : ApplicationContext
         _registration?.Dispose();
         _capture?.Close();
         _settings?.Close();
+        foreach (var pin in _pins.ToArray()) pin.Close();
     }
 
     protected override void Dispose(bool disposing)

@@ -6,13 +6,8 @@ namespace WorKit.DesktopTests;
 
 internal static partial class DesktopProbe
 {
-    private static void VerifySaveAndDraw()
+    private static nint DrawFixture(Rectangle r)
     {
-        string directory = Path.GetDirectoryName(Executable)!;
-        Check(directory.Split(Path.DirectorySeparatorChar).Contains(".work", StringComparer.OrdinalIgnoreCase),
-            "PNG test requires a fresh extraction under .work.");
-        string path = Path.Combine(directory, $"DrawCheck-{Guid.NewGuid():N}.png");
-        var r = new Rectangle(Offset(Center(Screens[0]), -320, -180), new Size(640, 360));
         var outer = Rectangle.Inflate(r, 32, 32);
         Check(Screens[0].Contains(outer), "Test pattern does not fit.");
         nint target = BeginCapture();
@@ -42,6 +37,17 @@ internal static partial class DesktopProbe
         DrawType(target, At(41, 267), "测试", "中文 WorKit 2026");
         Press(target, Keys.M);
         Drag(target, At(312, 136), At(360, 232));
+        return target;
+    }
+
+    private static void VerifySaveAndDraw()
+    {
+        string directory = Path.GetDirectoryName(Executable)!;
+        Check(directory.Split(Path.DirectorySeparatorChar).Contains(".work", StringComparer.OrdinalIgnoreCase),
+            "PNG test requires a fresh extraction under .work.");
+        string path = Path.Combine(directory, $"DrawCheck-{Guid.NewGuid():N}.png");
+        var r = new Rectangle(Offset(Center(Screens[0]), -320, -180), new Size(640, 360));
+        nint target = DrawFixture(r);
 
         // A 16x16 mosaic cell here crosses the 7px gold stripe.
         int blue = BaseColor(0).ToArgb();
@@ -78,6 +84,7 @@ internal static partial class DesktopProbe
 
         using var final = DrawPreview(target, r);
         DrawSave(target, path);
+        Check(Pins().SetEquals(KnownPins), "Saving PNG unexpectedly changed the pins.");
         using var png = new Bitmap(path);
         Check(png.RawFormat.Guid == ImageFormat.Png.Guid && png.Size == r.Size, "Unexpected PNG format or dimensions.");
         State(png, true, true, true);
@@ -100,6 +107,7 @@ internal static partial class DesktopProbe
                 throw new InvalidOperationException($"Saved PNG differs at ({x},{y}).");
         }
         Console.WriteLine($"T13 PASS Save As dialog, decoded 640x360, checked all pixels: {path}");
+        VerifyPins(r, png, directory);
     }
 
     private static Bitmap DrawPreview(nint hwnd, Rectangle region)

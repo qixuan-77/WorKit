@@ -5,9 +5,12 @@ namespace WorKit.DesktopTests;
 
 internal static partial class DesktopProbe
 {
-    private static nint BeginCapture()
+    private static nint BeginCapture(bool tray = false)
     {
-        var owner = Covers[0].Handle;
+        // The covers are topmost too. Activating one while a pin is open
+        // would hide the very pixels the next capture needs to include.
+        Check(Pins().SetEquals(KnownPins), "Unexpected pin before capture.");
+        var owner = KnownPins.Count == 0 ? Covers[0].Handle : KnownPins.First();
         Foreground(owner);
         Pause(120);
         Check(!App.HasExited && Find(Tray) != 0 && Find(Settings) == 0 && Find(Capture) == 0,
@@ -18,14 +21,30 @@ internal static partial class DesktopProbe
             Check(Bounds(Covers[i].Handle) == r, "Display layout changed.");
             for (int x = 1; x < 10; ++x)
             for (int y = 1; y < 10; ++y)
-                Check(WindowFromPoint(new Point(r.X + r.Width * x / 10, r.Y + r.Height * y / 10)) == Covers[i].Handle,
+            {
+                var window = WindowFromPoint(new Point(r.X + r.Width * x / 10, r.Y + r.Height * y / 10));
+                Check(window == Covers[i].Handle || (KnownPins.Contains(window) && BelongsToApp(window)),
                     "Test cover obscured. Aborting before capture.");
+            }
         }
-        Press(owner, Shortcut);
-        Wait(() => IsWindowVisible(Find(Capture)), "Global shortcut did not launch capture.", 7500);
+        if (tray)
+        {
+            Check(TrayIcon is { } icon && BelongsToApp(icon.hwnd) && HasTrayIcon(icon.hwnd, icon.id) &&
+                PostMessage(icon.hwnd, 0x800, (nint)icon.id, 0x203) &&
+                PostMessage(icon.hwnd, 0x800, (nint)icon.id, 0x202), "Cannot send tray double-click.");
+        }
+        else Press(owner, Shortcut);
+        Wait(() => IsWindowVisible(Find(Capture)), "Capture did not open.", 7500);
         nint target = Find(Capture);
         Wait(() => Bounds(target) == Virtual, "Capture does not span the physical virtual desktop.");
-        Foreground(target);
+        if (KnownPins.Count == 0) Foreground(target);
+        else
+        {
+            // Do not repair an activation / z-order failure in the product.
+            Wait(() => GetForegroundWindow() == target &&
+                KnownPins.All(pin => WindowFromPoint(Center(Bounds(pin))) == target),
+                "Capture did not take focus above existing pins.");
+        }
         Pause(110);
         return target;
     }
@@ -35,18 +54,43 @@ internal static partial class DesktopProbe
         Press(hwnd, Keys.Escape);
         Wait(() => Find(Capture) == 0, "Escape did not close capture.");
         Pause(80);
+        Check(Pins().SetEquals(KnownPins), "Escape in capture changed the pins.");
     }
 
-    private static Bitmap Complete(nint hwnd, bool doubleClick = false, Point? at = null)
+    private static Bitmap Complete(nint hwnd, bool doubleClick = false, Point? at = null, bool enter = false)
     {
         uint before = GetClipboardSequenceNumber();
         if (doubleClick) Click(hwnd, at ?? Center(Screens[0]), twice: true);
-        else Press(hwnd, Keys.Control | Keys.C);
+        else Press(hwnd, enter ? Keys.Enter : Keys.Control | Keys.C);
         Wait(() => Find(Capture) == 0 && GetClipboardSequenceNumber() != before,
             "Capture did not close and change clipboard.");
+        Check(Pins().SetEquals(KnownPins), "Ordinary copy changed the pins.");
+        return ClipboardBitmap();
+    }
+
+    private static Bitmap ClipboardBitmap()
+    {
         Wait(Clipboard.ContainsImage, "No bitmap on clipboard.");
         using var image = Clipboard.GetImage() ?? throw new InvalidOperationException("Clipboard image missing.");
         return new Bitmap(image);
+    }
+
+    // Independent black-box coordinates for the first row on the test monitor.
+    private const int OcrX = 362, CancelX = 441, PinX = 477, CopyX = 513;
+
+    private static Point ToolbarButton(Rectangle region, int x, bool twoRows = false)
+    {
+        var screen = Screens[0];
+        int height = twoRows ? 84 : 46;
+        float scale = Math.Min(GetDpiForWindow(Covers[0].Handle) / 96f,
+            Math.Min(screen.Width / 550f, screen.Height / (height + 12f)));
+        int Px(int v) => (int)Math.Round(v * scale);
+        var safe = Rectangle.Inflate(screen, -Px(5), -Px(5));
+        int left = Math.Clamp(region.Right - Px(538), safe.Left, safe.Right - Px(538));
+        int top = region.Bottom + Px(9);
+        if (top + Px(height) > safe.Bottom) top = region.Top - Px(9) - Px(height);
+        Check(top >= safe.Top, "Test requires space above or below the selection.");
+        return new Point(left + Px(x), top + Px(23));
     }
 
     private static void Drag(nint hwnd, Point from, Point to)

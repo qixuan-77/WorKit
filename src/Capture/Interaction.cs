@@ -103,31 +103,63 @@ internal sealed partial class CaptureForm
         Invalidate();
     }
 
-    private void Finish(bool save)
+    private void Finish(int command)
     {
+        void Warn(string error)
+        {
+            if (!IsDisposed) MessageBox.Show(this, error, "WorKit · 截图已保留",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        if (command != EditBar.Save)
+        {
+            var bounds = new Rectangle(PointToScreen(selection.Location), selection.Size);
+            var error = CopySelection(() => canvas.Export(selection), Outputs.Copy,
+                command == EditBar.Pin ? image => showPin(image, bounds) : null);
+            if (error != null) Warn(error);
+            else if (!IsDisposed) Close();
+            return;
+        }
+
         try
         {
             using var image = canvas.Export(selection);
-            if (save)
+            using var dialog = new SaveFileDialog
             {
-                using var dialog = new SaveFileDialog
-                {
-                    Title = "保存截图", Filter = "PNG 图片|*.png", DefaultExt = "png",
-                    FileName = $"WorKit-{DateTime.Now:yyyyMMdd-HHmmss}.png",
-                    OverwritePrompt = true, RestoreDirectory = true, AddToRecent = false
-                };
-                if (dialog.ShowDialog(this) != DialogResult.OK || IsDisposed) return;
-                Outputs.SavePng(image, dialog.FileName);
-            }
-            else Outputs.Copy(image);
-            Close();
+                Title = "保存截图", Filter = "PNG 图片|*.png", DefaultExt = "png",
+                FileName = $"WorKit-{DateTime.Now:yyyyMMdd-HHmmss}.png",
+                OverwritePrompt = true, RestoreDirectory = true, AddToRecent = false
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK || IsDisposed) return;
+            Outputs.SavePng(image, dialog.FileName);
         }
         catch (Exception)
         {
-            if (!IsDisposed) MessageBox.Show(this, save
-                ? "无法保存 PNG。请检查文件名、磁盘空间和写入权限后重试。"
-                : "无法复制图片。请检查剪贴板是否被占用后重试，或另存为 PNG。",
-                "WorKit · 截图已保留", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            Warn("无法保存 PNG。请检查文件名、磁盘空间和写入权限后重试。");
+            return;
         }
+        Close();
+    }
+
+    // Only a successful pin takes ownership. No reference to the canvas or
+    // the full desktop is needed after the editor closes.
+    internal static string? CopySelection(Func<Bitmap> export, Action<Bitmap> copy, Action<Bitmap>? pin)
+    {
+        Bitmap? image = null;
+        string failure = "无法生成截图。请检查选区和可用内存后重试。";
+        try
+        {
+            image = export();
+            failure = "无法复制图片。请检查剪贴板是否被占用后重试，或另存为 PNG。";
+            copy(image);
+            if (pin != null)
+            {
+                failure = "图片已复制到剪贴板，但无法创建浮窗。请重试或另存为 PNG。";
+                pin(image);
+                image = null;
+            }
+            return null;
+        }
+        catch (Exception) { return failure; }
+        finally { image?.Dispose(); }
     }
 }

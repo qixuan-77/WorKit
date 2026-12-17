@@ -6,11 +6,14 @@ namespace WorKit;
 // drawn on a 24-unit grid so its geometry and hit target share the same scale.
 internal sealed class EditBar
 {
-    public const int Undo = 7, Redo = 8, Ocr = 9, Save = 10, Cancel = 11, Done = 12;
+    public const int Undo = 7, Redo = 8, Ocr = 9, Save = 10, Cancel = 11, Pin = 12, Done = 13;
+    private const int ButtonWidth = 36, GroupGap = 7;
+    private const int BarWidth = 6 + (Done + 1) * ButtonWidth + 3 * GroupGap + 7;
     private static readonly string[] Tips =
     [
         "移动 / 裁剪  V", "画笔  P", "矩形  R", "椭圆  E", "箭头  A", "文字  T", "马赛克  M",
-        "撤销  Ctrl+Z", "重做  Ctrl+Y", "识别文字  Ctrl+O", "另存为 PNG  Ctrl+S", "取消  Esc", "完成并复制  Ctrl+C"
+        "撤销  Ctrl+Z", "重做  Ctrl+Y", "识别文字  Ctrl+O", "另存为 PNG  Ctrl+S",
+        "取消 Esc", "浮窗并复制", "复制图片 Ctrl+C"
     ];
     private static readonly Color[] Colors =
     [
@@ -51,25 +54,29 @@ internal sealed class EditBar
 
     public void Arrange(Display display, Rectangle region)
     {
-        scale = Math.Min(display.Scale, (display.Area.Width - 12) / 502f);
+        int height = Tool == Tool.Select ? 46 : 84;
+        // Fit both rows and their margins even on a narrow high-DPI display.
+        scale = Math.Min(display.Scale, Math.Min(display.Area.Width / (BarWidth + 12f),
+            display.Area.Height / (height + 12f)));
         items.Clear();
         Hover = -1;
         var screen = Rectangle.Inflate(display.Area, -Px(5), -Px(5));
-        Bounds = Desktop.Place(screen, new Size(Px(502), Px(Tool == Tool.Select ? 46 : 84)),
+        Bounds = Desktop.Place(screen, new Size(Px(BarWidth), Px(height)),
             Rectangle.Intersect(display.Area, region), Px(9));
+        // Round endpoints, not widths, to keep adjacent hit targets flush at fractional DPI.
         Rectangle At(int x, int y, int w, int h) =>
-            new(Bounds.X + Px(x), Bounds.Y + Px(y), Px(w), Px(h));
-        for (int i = 0; i < Tips.Length; i++)
+            Rectangle.FromLTRB(Bounds.X + Px(x), Bounds.Y + Px(y), Bounds.X + Px(x + w), Bounds.Y + Px(y + h));
+        for (int i = 0, x = 6; i < Tips.Length; i++, x += ButtonWidth)
         {
-            int x = 6 + i * 36 + (i > 6 ? 7 : 0) + (i > 8 ? 7 : 0) + (i > 10 ? 7 : 0);
-            items.Add((i, At(x, 6, 36, 34), Tips[i]));
+            if (i is Undo or Ocr or Cancel) x += GroupGap;
+            items.Add((i, At(x, 6, ButtonWidth, 34), Tips[i]));
         }
         if (Tool == Tool.Select) return;
         if (Tool != Tool.Mosaic)
             for (int i = 0; i < Colors.Length; i++)
-                items.Add((20 + i, At(8 + 30 * i, 47, 30, 31), "标注颜色"));
+                items.Add((20 + i, At(8 + 32 * i, 47, 32, 31), "标注颜色"));
         for (int i = 0; i < Values.Length; i++)
-            items.Add((30 + i, At(321 + i * 43, 48, 41, 29), $"{Values[i]} 像素"));
+            items.Add((30 + i, At(BarWidth - 7 - (Values.Length - i) * 45, 48, 43, 29), $"{Values[i]} 像素"));
     }
 
     public int Hit(Point p)
@@ -113,13 +120,14 @@ internal sealed class EditBar
         {
             g.DrawLine(hair, Bounds.Left + Px(12), Bounds.Y + Px(44), Bounds.Right - Px(12), Bounds.Y + Px(44));
             Label(Tool == Tool.Text ? "字号" : Tool == Tool.Mosaic ? "色块大小" : "线宽",
-                new Rectangle(Bounds.X + Px(251), Bounds.Y + Px(46), Px(68), Px(32)), Ink);
+                new Rectangle(Bounds.X + Px(266), Bounds.Y + Px(46), Px(83), Px(32)), Ink);
             if (Tool == Tool.Mosaic)
-                Label("拖动框选需要遮挡的区域", new Rectangle(Bounds.X, Bounds.Y + Px(46), Px(210), Px(32)), Ink);
+                Label("拖动框选需要遮挡的区域", new Rectangle(Bounds.X, Bounds.Y + Px(46), Px(226), Px(32)), Ink);
         }
         foreach (var (id, r, _) in items)
         {
-            if (id is 7 or 9 or 11) g.DrawLine(hair, r.Left - Px(4), r.Top + Px(7), r.Left - Px(4), r.Bottom - Px(7));
+            if (id is Undo or Ocr or Cancel)
+                g.DrawLine(hair, r.Left - Px(4), r.Top + Px(7), r.Left - Px(4), r.Bottom - Px(7));
             bool active = id == (int)Tool || id == Parameter + 30;
             bool disabled = (id == Undo && !canvas.CanUndo) || (id == Redo && !canvas.CanRedo);
             bool over = Hover == id && !disabled;
@@ -130,7 +138,7 @@ internal sealed class EditBar
                 Label(Values[id-30].ToString(), r, active ? Accent : Ink);
             else if (id >= 20)
             {
-                var circle = new Rectangle(r.Left + Px(6), r.Top + Px(6), Px(18), Px(18));
+                var circle = new Rectangle(r.Left + Px(7), r.Top + Px(6), Px(18), Px(18));
                 using var fill = new SolidBrush(Colors[id-20]);
                 g.FillEllipse(fill, circle);
                 g.DrawEllipse(hair, circle);
@@ -186,7 +194,14 @@ internal sealed class EditBar
                 Line(new(0,-9),new(0,3)); Line(new(-5,-2),new(0,3),new(5,-2));
                 Line(new(-9,3),new(-9,8),new(9,8),new(9,3)); break;
             case Cancel: Line(new(-6,-6),new(6,6)); Line(new(-6,6),new(6,-6)); break;
-            case Done: p.Width = 2.6f; Line(new(-8,0),new(-2,6),new(8,-6)); break;
+            case Pin:
+                g.RotateTransform(45);
+                Line(new(-5,-9),new(5,-9));
+                Line(new(-4,-9),new(-4,-2),new(-7,1),new(-7,3),new(7,3),new(7,1),new(4,-2),new(4,-9));
+                Line(new(0,3),new(0,10)); break;
+            case Done:
+                Line(new(-6,3),new(-9,3),new(-9,-9),new(3,-9),new(3,-6));
+                g.DrawRoundedRectangle(p, new Rectangle(-4,-4,13,13), new Size(2,2)); break;
         }
     }
 }

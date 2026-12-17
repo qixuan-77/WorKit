@@ -8,7 +8,7 @@ internal static class Program
         int errors = 0;
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         foreach (Action run in new Action[] { ShellTests.Run, EditingTests.Run, ScreenLayout, Output,
-                     Toolbar, OcrTests.Run, RuntimePaths })
+                     Toolbar, CopySelection, PinGeometryTests.Run, OcrTests.Run, RuntimePaths })
         {
             var name = run.Method.DeclaringType!.Name + "." + run.Method.Name;
             try { run(); Console.WriteLine("PASS " + name); }
@@ -40,6 +40,7 @@ internal static class Program
 
     private static void Toolbar()
     {
+        VerifyToolbarTargets();
         using var surface = new Bitmap(960, 580);
         using var canvas = new CanvasModel(surface);
         using var g = Graphics.FromImage(surface);
@@ -49,13 +50,49 @@ internal static class Program
         {
             int y = tool switch { 0 => 0, 4 => 65, 6 => 166, _ => 267 };
             bar.Choose(tool);
-            bar.Arrange(new Display(new Rectangle(0,y,960,580),1), new Rectangle(0,y,520,6));
+            bar.Arrange(new Display(new Rectangle(0,y,960,580),1), new Rectangle(0,y,556,6));
+            if (tool == 4) bar.Track(new Point(bar.Bounds.X + 477, bar.Bounds.Y + 23));
             bar.Paint(g,canvas);
         }
-        bar.Arrange(new Display(new Rectangle(0,370,960,210),1.75f), new Rectangle(0,370,899,6));
+        bar.Arrange(new Display(new Rectangle(0,370,960,210),1.75f), new Rectangle(0,370,951,6));
         bar.Paint(g,canvas);
         surface.Save(Path.Combine(AppContext.BaseDirectory, $"toolbar-{Guid.NewGuid():N}.png"),
             System.Drawing.Imaging.ImageFormat.Png);
+    }
+
+    private static void VerifyToolbarTargets()
+    {
+        int[] centers = [24,60,96,132,168,204,240,283,319,362,398,441,477,513];
+        string[] actions = ["取消 Esc", "浮窗并复制", "复制图片 Ctrl+C"];
+        var bar = new EditBar();
+        foreach (var dpi in new[] { 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f })
+        foreach (var tool in new[] { Tool.Select, Tool.Pen, Tool.Text, Tool.Mosaic })
+        {
+            int Px(int value) => (int)Math.Round(value * dpi);
+            Point At(int x, int y) => new(bar.Bounds.Left + Px(x), bar.Bounds.Top + Px(y));
+            bar.Choose((int)tool);
+            var area = new Rectangle(-1920,-1080,1920,1080);
+            bar.Arrange(new Display(area,dpi), area);
+            if (bar.Bounds.Size != new Size(Px(538), Px(tool == Tool.Select ? 46 : 84)))
+                throw new Exception($"Wrong toolbar size at {dpi}x");
+            for (int i = 0; i < centers.Length; i++)
+            {
+                var start = At(centers[i] - 18, 23);
+                var end = At(centers[i] + 18, 23);
+                if (bar.Hit(start) != i || bar.Hit(new Point(end.X - 1,end.Y)) != i ||
+                    !bar.Track(At(centers[i],23)) || bar.Hover != i || bar.Hint.Length == 0 ||
+                    (i >= 11 && bar.Hint != actions[i-11]))
+                    throw new Exception($"Toolbar target {i} at {dpi}x");
+            }
+            if (!bar.Track(bar.Bounds.Location) || bar.Hint.Length != 0)
+                throw new Exception("Hover persisted outside buttons");
+            for (int i = 0; i < 8; i++)
+                if (bar.Hit(At(24 + 32*i,62)) != (tool is Tool.Select or Tool.Mosaic ? -1 : 20+i))
+                    throw new Exception($"Color target {i} for {tool} at {dpi}x");
+            for (int i = 0; i < 4; i++)
+                if (bar.Hit(At(372 + 45*i,62)) != (tool == Tool.Select ? -1 : 30+i))
+                    throw new Exception($"Parameter target {i} for {tool} at {dpi}x");
+        }
     }
 
     private static void ScreenLayout()
@@ -83,6 +120,57 @@ internal static class Program
                     }
             }
         }
+        // Fitting to a small display must keep the last command and the second row usable.
+        foreach (var area in new[] { new Rectangle(-320,0,320,480), new Rectangle(0,-80,1280,80) })
+        {
+            bar.Choose((int)Tool.Text);
+            bar.Arrange(new Display(area,2.5f), area);
+            var bounds = bar.Bounds;
+            if (!area.Contains(bounds) ||
+                bar.Hit(new Point(bounds.Right - 12, bounds.Top + bounds.Height / 4)) != EditBar.Done ||
+                bar.Hit(new Point(bounds.Right - 12, bounds.Top + bounds.Height * 3 / 4)) != 33)
+                throw new Exception($"Toolbar clipped in {area}");
+        }
+    }
+
+    private static void CopySelection()
+    {
+        int copies = 0, pins = 0;
+        Bitmap? copied = null, pinned = null;
+        void Copy(Bitmap bitmap) { copied = bitmap; copies++; }
+        void Pin(Bitmap bitmap) { pinned = bitmap; pins++; }
+        static void Released(Bitmap image)
+        {
+            try { _ = image.GetPixel(0, 0); }
+            catch (ArgumentException) { return; }
+            throw new Exception("Export bitmap was not released");
+        }
+
+        var error = CaptureForm.CopySelection(() => throw new ArgumentException(), Copy, Pin);
+        if (error?.Contains("无法生成截图") != true || copies != 0 || pins != 0)
+            throw new Exception("Export failure continued");
+        var image = new Bitmap(2, 2);
+        error = CaptureForm.CopySelection(() => image, _ => throw new InvalidOperationException(), Pin);
+        if (error?.Contains("无法复制图片") != true || pins != 0) throw new Exception("Pinned on copy failure");
+        Released(image);
+        error = CaptureForm.CopySelection(() => new Bitmap(2, 2), Copy, _ => throw new InvalidOperationException());
+        if (error?.Contains("已复制到剪贴板，但无法创建浮窗") != true || copies != 1)
+            throw new Exception("Partial result missing");
+        Released(copied!);
+        if (CaptureForm.CopySelection(() => new Bitmap(2, 2), Copy, null) != null || copies != 2)
+            throw new Exception("Plain copy failed");
+        Released(copied!);
+
+        using (var original = new Bitmap(160, 100))
+        using (var model = new CanvasModel(original))
+        {
+            model.Commit(new Mark(Tool.Rectangle,[new(8,8),new(108,52)],Color.Red,3,22,14));
+            error = CaptureForm.CopySelection(() => model.Export(new Rectangle(3,4,143,65)), Copy, Pin);
+        }
+        using (pinned)
+            if (error != null || copies != 3 || pins != 1 || pinned == null || pinned != copied ||
+                pinned.Size != new Size(143,65) || pinned.GetPixel(40,4).ToArgb() != Color.Red.ToArgb())
+                throw new Exception("Pinned crop must outlive the canvas and match the copied image");
     }
 
     private static void Output()

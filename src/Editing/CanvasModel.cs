@@ -116,7 +116,7 @@ public sealed class CanvasModel : IDisposable
         if (MarkRenderer.IsValid(mark)) MarkRenderer.Preview(graphics, Frame, mark);
     }
 
-    // PNG, clipboard and OCR all consume a copy of the same opaque composite.
+    // PNG, clipboard, pinned windows and OCR consume the same opaque composite.
     public Bitmap Export(Rectangle selection)
     {
         if (selection.Width <= 0 || selection.Height <= 0 ||

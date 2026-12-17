@@ -11,6 +11,7 @@ internal sealed partial class CaptureForm : Form
     private readonly Bitmap frozen;
     private readonly CanvasModel canvas;
     private readonly EditBar bar = new();
+    private readonly Action<Bitmap, Rectangle> showPin;
     private readonly List<Point> path = [];
     private Display current;
     private Mode mode;
@@ -21,8 +22,9 @@ internal sealed partial class CaptureForm : Form
     private bool hidden;
     private bool BarVisible => !hidden && HasSelection && mode == Mode.Idle && ocrPanel == null;
 
-    public CaptureForm()
+    public CaptureForm(Action<Bitmap, Rectangle> showPin)
     {
+        this.showPin = showPin;
         Text = "WorKit · 截图";
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
@@ -45,6 +47,7 @@ internal sealed partial class CaptureForm : Form
     {
         base.OnShown(e);
         Bounds = desktop;
+        BringToFront();
         Activate();
         SetForegroundWindow(Handle);
     }
@@ -147,7 +150,7 @@ internal sealed partial class CaptureForm : Form
         }
         else if (bar.Tool == Tool.Select)
         {
-            if (e.Clicks > 1) { Finish(false); return; }
+            if (e.Clicks > 1) { Finish(EditBar.Done); return; }
             mode = Mode.Move;
         }
         else if (bar.Tool == Tool.Text) { StartText(anchor); return; }
@@ -272,9 +275,8 @@ internal sealed partial class CaptureForm : Form
             case EditBar.Undo: canvas.Undo(); break;
             case EditBar.Redo: canvas.Redo(); break;
             case EditBar.Ocr: Recognize(); return;
-            case EditBar.Save: Finish(true); return;
             case EditBar.Cancel: Close(); return;
-            case EditBar.Done: Finish(false); return;
+            case EditBar.Save or EditBar.Pin or EditBar.Done: Finish(id); return;
             default: Choose(id); return;
         }
         Invalidate();
