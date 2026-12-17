@@ -34,6 +34,8 @@ internal static partial class DesktopProbe
         {
             Executable = Path.GetFullPath(args[0]);
             Check(File.Exists(Executable), "Executable not found.");
+            Check(Executable.Split(Path.DirectorySeparatorChar).Contains(".work", StringComparer.OrdinalIgnoreCase),
+                "Use a fresh verification copy under .work.");
             Check(!File.Exists(Config), "Use a freshly extracted copy without WorKit.hotkey.");
             Check(Environment.UserInteractive, "Requires an interactive Windows session.");
             Screens = Screen.AllScreens.Select(s => s.Bounds).OrderBy(s => s.Top).ThenBy(s => s.Left).ToArray();
@@ -66,8 +68,11 @@ internal static partial class DesktopProbe
 
             if (!editorOnly) VerifyCapture();
             ExtraTests();
+            Check(KnownPins.Count == 3 && Pins().SetEquals(KnownPins), "Expected three pins before tray exit.");
+            VerifyTrayExit();
             Stop();
-            Console.WriteLine("T19 PASS WM_CLOSE, process ended and hotkey released.");
+            Check(!KnownPins.Any(IsWindowVisible), "Pin still visible after tray shutdown.");
+            Console.WriteLine("T19 PASS process ended and hotkey released.");
         }
         catch (Exception ex)
         {

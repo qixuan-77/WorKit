@@ -105,39 +105,44 @@ internal static partial class DesktopProbe
         Drag(target, r.Location, End(r));
         Press(target, Keys.R);
         Drag(target, Offset(r.Location, 28, 36), Offset(r.Location, 120, 80));
-        float dpi = Math.Min(GetDpiForWindow(Covers[0].Handle) / 96f, (Screens[0].Width - 12) / 502f);
-        int Px(int x) => (int)Math.Round(x * dpi);
-        int left = Math.Max(Screens[0].Left + Px(5), r.Right - Px(502));
-        int top = r.Bottom + Px(9);
-        if (top + Px(84) > Screens[0].Bottom - Px(5)) top = r.Top - Px(9) - Px(84);
+        var pins = Pins();
         uint before = GetClipboardSequenceNumber();
-        Click(target, new Point(left + Px(477), top + Px(23)));
+        Click(target, ToolbarButton(r, CopyX, twoRows: true));
         Wait(() => Find(Capture) == 0 && GetClipboardSequenceNumber() != before,
-            "Done button did not copy and close.");
-        using var image = Clipboard.GetImage() as Bitmap;
-        Check(image != null && image.Size == r.Size &&
+            "Copy button did not copy and close.");
+        Check(Pins().SetEquals(pins), "Copy button unexpectedly changed the pins.");
+        using var image = ClipboardBitmap();
+        Check(image.Size == r.Size &&
               image.GetPixel(75, 36).ToArgb() == Color.FromArgb(237, 60, 64).ToArgb() &&
               image.GetPixel(75, 62).ToArgb() == BaseColor(0).ToArgb(),
-              "Done output missing annotation or underlying pixels.");
+              "Copy output missing annotation or underlying pixels.");
+        Console.WriteLine("F03 PASS ordinary copy preserved pixels, no new pin.");
         // The receiving RichEdit belongs to the probe, not the product.
         using var receiver = new RichTextBox();
         _ = receiver.Handle;
         receiver.Paste();
         string rtf = receiver.Rtf ?? "";
         if (rtf.Contains(@"\pict") || rtf.Contains(@"\object"))
-            Console.WriteLine("T11 PASS Done button, rectangle pixels and RichEdit paste in separate test process.");
+            Console.WriteLine("T11 PASS Copy button, rectangle pixels and RichEdit paste in separate test process.");
         else
-            Console.WriteLine("T11 PARTIAL Done and edited bitmap verified, RichEdit image not confirmed.");
+            Console.WriteLine("T11 PARTIAL Copy and edited bitmap verified, RichEdit image not confirmed.");
+
+        target = BeginCapture();
+        var corner = new Rectangle(Screens[0].Left + 3, Screens[0].Bottom - 190, 300, 187);
+        Drag(target, corner.Location, End(corner));
+        before = GetClipboardSequenceNumber();
+        Click(target, ToolbarButton(corner, CancelX));
+        Wait(() => Find(Capture) == 0, "Cancel button did not close capture.");
+        Check(before == GetClipboardSequenceNumber() && Pins().SetEquals(pins), "Cancel had side effects.");
+        target = BeginCapture();
+        Drag(target, r.Location, End(r));
+        using var enter = Complete(target, enter: true);
+        VerifyPixels(enter, r);
+        Console.WriteLine("Cancel at lower-left and Enter copy PASS, pins unchanged.");
     }
 
     private static void VerifyRepetition()
     {
-        string Resources()
-        {
-            App.Refresh();
-            return $"GDI={GetGuiResources(App.Handle, 0)}, USER={GetGuiResources(App.Handle, 1)}, " +
-                   $"handles={App.HandleCount}, privateMiB={App.PrivateMemorySize64 / 1048576}";
-        }
         Console.WriteLine("T18 before: " + Resources());
         for (int i = 0; i < 10; ++i)
         {
@@ -156,5 +161,12 @@ internal static partial class DesktopProbe
         }
         Check(!App.HasExited && Find(Capture) == 0, "Repeated captures left a window or crashed.");
         Console.WriteLine("T18 10 selection/edit/escape or undo/copy cycles without crash or open capture. After: " + Resources());
+    }
+
+    private static string Resources()
+    {
+        App.Refresh();
+        return $"GDI={GetGuiResources(App.Handle, 0)}, USER={GetGuiResources(App.Handle, 1)}, " +
+               $"handles={App.HandleCount}, privateMiB={App.PrivateMemorySize64 / 1048576}";
     }
 }

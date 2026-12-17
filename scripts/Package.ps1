@@ -1,7 +1,7 @@
 #requires -Version 7
 param(
     [ValidatePattern('^[A-Za-z][A-Za-z0-9._-]+$')]
-    [string]$Name = 'WorKit-0.1.0-win-x64',
+    [string]$Name = 'WorKit-0.1.1-win-x64',
     [switch]$Offline
 )
 . "$PSScriptRoot\Environment.ps1"
@@ -32,6 +32,8 @@ $null = New-Item -ItemType Directory -Path "$destination\licenses" -Force
 Get-ChildItem -LiteralPath $staging | Where-Object Extension -NotIn @('.lib','.pdb') |
     Copy-Item -Destination $destination -Recurse
 Copy-Item -LiteralPath LICENSE,USAGE.md,THIRD-PARTY.md -Destination $destination
+$null = New-Item -ItemType Directory -Path "$destination\docs"
+Copy-Item -LiteralPath docs/toolbar-0.1.1.png -Destination "$destination\docs"
 Copy-Item -LiteralPath licenses/Apache-2.0.txt -Destination "$destination\licenses"
 
 $frameworks = (Get-Content "$destination\WorKit.runtimeconfig.json" -Raw | ConvertFrom-Json).runtimeOptions.includedFrameworks

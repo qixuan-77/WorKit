@@ -34,9 +34,6 @@ internal static partial class DesktopProbe
         Pause(200);
         nint target = BeginCapture();
         Drag(target, r.Location, End(r));
-        float scale = Math.Min(GetDpiForWindow(Covers[0].Handle) / 96f, (Screens[0].Width - 12) / 502f);
-        int Px(int x) => (int)Math.Round(x * scale);
-        int left = Math.Max(Screens[0].Left + Px(5), r.Right - Px(502));
         for (int pass = 0; pass < 2; pass++)
         {
             if (pass == 1)
@@ -44,7 +41,7 @@ internal static partial class DesktopProbe
                 Press(target, Keys.M);
                 Drag(target, Offset(r.Location, 11, 57), Offset(r.Location, 261, 108));
             }
-            Click(target, new Point(left + Px(362), r.Bottom + Px(9) + Px(23)));
+            Click(target, ToolbarButton(r, OcrX, twoRows: pass == 1));
             nint text = 0;
             Wait(() => (text = OcrControl(target, "", true)) != 0, "OCR did not return text.", 15000);
             Pause(350);
