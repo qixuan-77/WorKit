@@ -1,4 +1,4 @@
-# WorKit
+# WorKit - Collection of tools
 
 Windows x64 个人工作工具。0.1.1 提供托盘截图、跨屏框选、六种标注、图片浮窗和离线简体中文及英文识别。项目采用 [MIT](LICENSE) 许可。第三方组件和模型的许可见 [THIRD-PARTY.md](THIRD-PARTY.md)。
 
