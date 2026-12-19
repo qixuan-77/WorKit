@@ -106,12 +106,14 @@ internal static partial class DesktopProbe
         Press(target, Keys.R);
         Drag(target, Offset(r.Location, 28, 36), Offset(r.Location, 120, 80));
         var pins = Pins();
+        var index = IndexHash();
         uint before = GetClipboardSequenceNumber();
         Click(target, ToolbarButton(r, CopyX, twoRows: true));
         Wait(() => Find(Capture) == 0 && GetClipboardSequenceNumber() != before,
             "Copy button did not copy and close.");
         Check(Pins().SetEquals(pins), "Copy button unexpectedly changed the pins.");
         using var image = ClipboardBitmap();
+        VerifyRecording(index, "ordinary screenshot");
         Check(image.Size == r.Size &&
               image.GetPixel(75, 36).ToArgb() == Color.FromArgb(237, 60, 64).ToArgb() &&
               image.GetPixel(75, 62).ToArgb() == BaseColor(0).ToArgb(),

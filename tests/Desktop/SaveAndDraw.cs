@@ -83,7 +83,9 @@ internal static partial class DesktopProbe
         Console.WriteLine("T09 PASS 3 undo and 3 redo, checked each text and mosaic state.");
 
         using var final = DrawPreview(target, r);
+        var prior = IndexHash();
         DrawSave(target, path);
+        Check(IndexHash().SequenceEqual(prior), "Saving PNG changed history.");
         Check(Pins().SetEquals(KnownPins), "Saving PNG unexpectedly changed the pins.");
         using var png = new Bitmap(path);
         Check(png.RawFormat.Guid == ImageFormat.Png.Guid && png.Size == r.Size, "Unexpected PNG format or dimensions.");
