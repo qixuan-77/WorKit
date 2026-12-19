@@ -6,8 +6,10 @@ internal static class Program
     public static int Main(string[] args)
     {
         int errors = 0;
+        if (args is ["--binding"]) Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
         Console.OutputEncoding = System.Text.Encoding.UTF8;
+        if (args is ["--binding"]) return BindingTests.Run();
         if (args is ["--render"]) { InterfaceTests.Run(); return 0; }
         foreach (Action run in new Action[] { ShellTests.Run, HistoryTests.Run, ClipboardIoTests.Run,
                      LayoutTests.Run, InterfaceTests.Run, EditingTests.Run, ScreenLayout, Output,

@@ -75,7 +75,11 @@ internal static partial class DesktopProbe
         const string title = "WorKit · 绑定快捷键";
         Wait(() => IsWindowVisible(Find(title)), "Binding dialog missing.");
         var dialog = Find(title);
-        OcrClickButton(dialog, $"Alt+{bind.Value}");
+        var digit = OcrControl(dialog, $"Alt+{bind.Value}", false);
+        Check(digit != 0 && BelongsToApp(digit), "Missing binding button.");
+        Wait(() => GetForegroundWindow() == dialog && WindowFromPoint(Center(Bounds(digit))) == digit,
+            "Binding window is obscured or not active.");
+        Click(digit, Center(Bounds(digit)));
         Wait(() => Find(title) == 0 && GetForegroundWindow() == panel, "Binding failed or panel deactivated.");
     }
 

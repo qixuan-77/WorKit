@@ -1,0 +1,23 @@
+DEMO display={X=84,Y=0,Width=2476,Height=1600}, panel={X=960,Y=0,Width=1600,Height=1600}, dpi=168
+row=0, slot=-1, bounds={X=1083,Y=317,Width=1354,Height=965}, foreground=True, capture=False, topmost=True, ownerAbove=False, ownerEnabled=False, blocked=0
+row=1, slot=1, bounds={X=1083,Y=317,Width=1354,Height=965}, foreground=True, capture=False, topmost=True, ownerAbove=False, ownerEnabled=False, blocked=0
+row=0, slot=2, bounds={X=1083,Y=317,Width=1354,Height=965}, foreground=True, capture=False, topmost=True, ownerAbove=False, ownerEnabled=False, blocked=0
+row=1, slot=-1, bounds={X=1083,Y=317,Width=1354,Height=965}, foreground=True, capture=False, topmost=True, ownerAbove=False, ownerEnabled=False, blocked=0
+row=0, slot=1, bounds={X=1083,Y=317,Width=1354,Height=965}, foreground=True, capture=False, topmost=True, ownerAbove=False, ownerEnabled=False, blocked=0
+confirmation=7, active=True, button=True, topmost=True, ownerAbove=False, hit=True
+confirmation=6, active=True, button=True, topmost=True, ownerAbove=False, hit=True
+row=1, slot=1, bounds={X=1083,Y=317,Width=1354,Height=965}, foreground=True, capture=False, topmost=True, ownerAbove=False, ownerEnabled=False, blocked=0
+confirmation=7, active=True, button=True, topmost=True, ownerAbove=False, hit=True
+confirmation=6, active=True, button=True, topmost=True, ownerAbove=False, hit=True
+DEMO display={X=84,Y=1600,Width=2476,Height=1600}, panel={X=960,Y=1600,Width=1600,Height=1600}, dpi=168
+row=0, slot=-1, bounds={X=1083,Y=1917,Width=1354,Height=965}, foreground=True, capture=False, topmost=True, ownerAbove=False, ownerEnabled=False, blocked=0
+row=1, slot=1, bounds={X=1083,Y=1917,Width=1354,Height=965}, foreground=True, capture=False, topmost=True, ownerAbove=False, ownerEnabled=False, blocked=0
+row=0, slot=2, bounds={X=1083,Y=1917,Width=1354,Height=965}, foreground=True, capture=False, topmost=True, ownerAbove=False, ownerEnabled=False, blocked=0
+row=1, slot=-1, bounds={X=1083,Y=1917,Width=1354,Height=965}, foreground=True, capture=False, topmost=True, ownerAbove=False, ownerEnabled=False, blocked=0
+row=0, slot=1, bounds={X=1083,Y=1917,Width=1354,Height=965}, foreground=True, capture=False, topmost=True, ownerAbove=False, ownerEnabled=False, blocked=0
+confirmation=7, active=True, button=True, topmost=True, ownerAbove=False, hit=True
+confirmation=6, active=True, button=True, topmost=True, ownerAbove=False, hit=True
+row=1, slot=1, bounds={X=1083,Y=1917,Width=1354,Height=965}, foreground=True, capture=False, topmost=True, ownerAbove=False, ownerEnabled=False, blocked=0
+confirmation=7, active=True, button=True, topmost=True, ownerAbove=False, hit=True
+confirmation=6, active=True, button=True, topmost=True, ownerAbove=False, hit=True
+PASS binding windows on 2 monitor(s), no paste. DEMO controls in D:\codex_workspace\WorKit\.work\verify-021\offline\binding-42e73ce0b783463a8f11af13022ed7a4

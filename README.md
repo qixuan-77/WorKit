@@ -1,10 +1,10 @@
 # WorKit - Collection of tools
 
-Windows x64 个人工作工具。0.2.0 提供加密的剪贴板历史、快捷粘贴、跨屏截图、六种标注、图片浮窗和离线中英文 OCR。项目采用 [MIT](LICENSE) 许可。第三方组件和模型的许可见 [THIRD-PARTY.md](THIRD-PARTY.md)。
+Windows x64 个人工作工具。0.2.1 提供加密的剪贴板历史、快捷粘贴、跨屏截图、六种标注、图片浮窗和离线中英文 OCR。项目采用 [MIT](LICENSE) 许可。第三方组件和模型的许可见 [THIRD-PARTY.md](THIRD-PARTY.md)。
 
-**使用**　完整解压本地交付的 `artifacts/WorKit-0.2.0-win-x64-r2.zip`，双击 `WorKit.exe`，按 **Alt+F1** 截图，按 **Alt+F2** 打开历史。若被占用，请通过设置改键。详见 [使用说明](USAGE.md)、[0.2.0 验收报告](reports/verification-0.2.0/REPORT.md)、[0.1.1 验收报告](reports/verification-0.1.1/REPORT.md) 和 [0.1.0 历史记录](reports/verification/REPORT.md)。
+**使用**　完整解压本地交付的 `artifacts/WorKit-0.2.1-win-x64.zip`，双击 `WorKit.exe`，按 **Alt+F1** 截图，按 **Alt+F2** 打开历史。若被占用，请通过设置改键。详见 [使用说明](USAGE.md)、[0.2.1 绑定窗口复测](reports/verification-0.2.1/REPORT.md)、[0.2.0 验收报告](reports/verification-0.2.0/REPORT.md)、[0.1.1 验收报告](reports/verification-0.1.1/REPORT.md) 和 [0.1.0 历史记录](reports/verification/REPORT.md)。
 
-本次交付使用文件名带 `-r2` 的完整包。未带该后缀的 0.2.0 初次构建在真实桌面检查时发现部分外部图片会横向偏移，已在 R2 修复。
+0.2.1 修复了置顶历史面板遮挡「绑定快捷键」窗口的问题，保留 0.2.0 R2 的外部图片偏移修复。升级前请从托盘退出旧版。
 
 ## 剪贴板与全局快捷键
 
@@ -115,8 +115,9 @@ dotnet restore tests/WorKit.Tests.csproj --configfile .work/NuGet.Config -p:NuGe
 dotnet restore tests/Desktop/Desktop.csproj --configfile .work/NuGet.Config -p:NuGetAudit=false
 ```
 
-- Package.ps1 验证两份模型的 SHA-256，再发布到新目录，复制使用说明、工具栏实图和许可证、整理 ZIP。默认名称为 `WorKit-0.2.0-win-x64-r2`。请为后续构建换用未占用的名称。模型来源、原始文件名和哈希见第三方说明。图标源在 [Icon.ps1](scripts/Icon.ps1)，常规构建无需再生成。
+- Package.ps1 验证两份模型的 SHA-256，再发布到新目录，复制使用说明、工具栏实图和许可证、整理 ZIP。默认名称为 `WorKit-0.2.1-win-x64`。请为后续构建换用未占用的名称。模型来源、原始文件名和哈希见第三方说明。图标源在 [Icon.ps1](scripts/Icon.ps1)，常规构建无需再生成。
 - VerifyPackage.ps1 将 ZIP 解压两次并与原发布目录逐文件核对。在其中一个副本只增加测试入口与清单，使用包内库和模型执行验证。脚本本身不禁用网络。另一份干净副本用于真实桌面验收。
+- 绑定窗口专项测试可在交互式 Windows 会话中执行 `& .\tests\bin\Release\net10.0-windows\win-x64\WorKit.Tests.exe --binding`。测试会在每块屏幕短暂显示置顶面板，检查各按钮中心是否被遮挡、绑定与替换结果及返回焦点。仅向测试窗口发送消息，使用独立 DEMO 数据和模拟快捷键注册，不读写系统剪贴板。测试期间请勿切换窗口。
 - **桌面验收会临时覆盖所有显示器、发送测试按键并替换系统剪贴板**。仅在已保存所需剪贴板内容、没有运行中的 WorKit、允许这些操作并可暂时停止键鼠输入时运行。传入 VerifyPackage 输出的全新桌面副本绝对路径，目录须在项目 .work 下。测试将子进程的 LOCALAPPDATA 定向至解压副本中的 demo-user，不读取先前的剪贴板内容。Alt+F2、Alt+1、Alt+2 若已被占用会停止测试。
 
 ```powershell

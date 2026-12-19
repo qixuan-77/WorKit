@@ -149,11 +149,16 @@ internal sealed class HistoryPanel : Form
             ShowError(await _controller.RemoveAsync(entry.Id));
             return;
         }
+        // Modal activation alone can leave a normal window behind its disabled,
+        // topmost owner. Match the owner's z-order band before creating the HWND.
+        using var dialog = new SettingsBinding(_controller, entry) { TopMost = this.TopMost };
         _dialog = true;
-        using var dialog = new SettingsBinding(_controller, entry);
-        dialog.ShowDialog(this);
-        _dialog = false;
-        if (!IsDisposed) _list.Focus();
+        try { dialog.ShowDialog(this); }
+        finally
+        {
+            _dialog = false;
+            if (!IsDisposed && Visible) _list.Focus();
+        }
     }
 
     private void ShowError(string? error)

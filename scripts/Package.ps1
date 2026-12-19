@@ -1,7 +1,7 @@
 #requires -Version 7
 param(
     [ValidatePattern('^[A-Za-z][A-Za-z0-9._-]+$')]
-    [string]$Name = 'WorKit-0.2.0-win-x64-r2',
+    [string]$Name = 'WorKit-0.2.1-win-x64',
     [switch]$Offline
 )
 . "$PSScriptRoot\Environment.ps1"
