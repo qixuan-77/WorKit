@@ -1,0 +1,17 @@
+Virtual screen {X=0,Y=0,Width=2560,Height=3200}, monitors {X=0,Y=0,Width=2560,Height=1600} {X=0,Y=1600,Width=2560,Height=1600}
+T01 PASS pid 29520, notification icon id 1 found by shell.
+K01 K08 default history registered, digits free, Alt+F1 available before launch=True.
+K01 PASS Alt+F1 opened the capture overlay.
+T19 notification icon removed.
+T01 PASS pid 31328, notification icon id 1 found by shell.
+T03 PASS saved Ctrl+Shift+F9, restarted, registered. Single instance PASS.
+C01–03 C10 P01 P06–09 P11 S01–02 PASS external text/image, privacy, hover, binding, original position, pixels and repeat.
+T19 notification icon removed.
+T01 PASS pid 5660, notification icon id 1 found by shell.
+C11 S04 S05 S13 S14 PASS restart, Alt+1 text, Alt+2 image, position, count, pixels, repeat, no feedback.
+P15 C15 C16 PASS locked clipboard, pause and resume.
+History before cycles: GDI=43, USER=35, handles=463, privateMiB=17
+P10 PASS 12 panel cycles, Escape/toggle. GDI=70, USER=35, handles=463, privateMiB=21
+P13 PASS disabled original input, alternate editor untouched, manual copy preserved.
+T19 notification icon removed.
+K10 PASS clipboard-only run, all active test shortcuts released.

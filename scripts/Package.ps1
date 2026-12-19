@@ -1,7 +1,7 @@
 #requires -Version 7
 param(
     [ValidatePattern('^[A-Za-z][A-Za-z0-9._-]+$')]
-    [string]$Name = 'WorKit-0.1.1-win-x64',
+    [string]$Name = 'WorKit-0.2.0-win-x64-r2',
     [switch]$Offline
 )
 . "$PSScriptRoot\Environment.ps1"
@@ -33,7 +33,8 @@ Get-ChildItem -LiteralPath $staging | Where-Object Extension -NotIn @('.lib','.p
     Copy-Item -Destination $destination -Recurse
 Copy-Item -LiteralPath LICENSE,USAGE.md,THIRD-PARTY.md -Destination $destination
 $null = New-Item -ItemType Directory -Path "$destination\docs"
-Copy-Item -LiteralPath docs/toolbar-0.1.1.png -Destination "$destination\docs"
+Copy-Item -LiteralPath docs/toolbar-0.1.1.png,docs/history-0.2.0.png,docs/text-0.2.0.png,
+    docs/hotkeys-0.2.0.png,docs/preferences-0.2.0.png,docs/slots-0.2.0.png -Destination "$destination\docs"
 Copy-Item -LiteralPath licenses/Apache-2.0.txt -Destination "$destination\licenses"
 
 $frameworks = (Get-Content "$destination\WorKit.runtimeconfig.json" -Raw | ConvertFrom-Json).runtimeOptions.includedFrameworks
@@ -55,5 +56,10 @@ foreach ($file in 'WorKit.exe','coreclr.dll','hostfxr.dll','System.Windows.Forms
         'Microsoft.ML.OnnxRuntime.dll','models\det.onnx','models\rec.onnx') {
     if (!(Test-Path -LiteralPath "$destination\$file" -PathType Leaf)) { throw "Missing $file" }
 }
+$private = Get-ChildItem -LiteralPath $destination -Recurse -Force | Where-Object {
+    $_.Name -in @('WorKit.data','WorKit.hotkey','WorKit.settings.json','vault.lock','demo-user') -or
+    $_.Extension -in @('.dpapi','.clip','.thumb','.pending','.tmp','.log')
+}
+if ($private) { throw 'Private data or temporary files in package.' }
 [IO.Compression.ZipFile]::CreateFromDirectory($destination, $archive, [IO.Compression.CompressionLevel]::Optimal, $false)
 Get-FileHash -LiteralPath $archive | Format-List
