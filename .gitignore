@@ -5,3 +5,10 @@ obj/
 .vs/
 *.user
 WorKit.hotkey
+WorKit.settings.json
+WorKit.settings.json.*.tmp
+WorKit.data/
+*.clip
+*.thumb
+*.dpapi
+vault.lock
