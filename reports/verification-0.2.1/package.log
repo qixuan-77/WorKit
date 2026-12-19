@@ -1,0 +1,50 @@
+WorKit-0.2.1-win-x64.zip SHA-256 5EBDF927E834D59FF23659DA9530A749B174385FD88B72FCA3706931BC53EEA2
+desktop extraction verified all 245 files.
+offline extraction verified all 245 files.
+PASS ShellTests.Run
+PASS HistoryTests.Run
+PASS ClipboardIoTests.Run
+PASS LayoutTests.Run
+DEMO 200 rows, 196 scroll/render steps in 404 ms.
+DEMO 150 off-screen panel lifetimes, GDI objects 48 -> 50.
+DEMO interface renders: D:\codex_workspace\WorKit\.work\verify-021\offline\demo-392155f35b7b4b8c9c5259a0cd9f759a
+PASS InterfaceTests.Run
+PASS EditingTests.Run
+PASS Program.ScreenLayout
+PASS Program.Output
+PASS Program.Toolbar
+PASS Program.CopySelection
+PASS PinGeometryTests.Run
+OCR fixtures: D:\codex_workspace\WorKit\.work\verify-021\offline\fixtures\20261219-045313-8183504
+OCR mixed (430x174, 347 ms)
+  原文「软件测试，Windows 2026\n编号 583729\nHello World! 中文识别。」
+  识别「软件测试，Windows 2026\n编号 583729\nHello World！ 中文识别。」
+  存在差异，以上保留原始标点、空格和换行
+OCR mosaic (430x174, 277 ms)
+  原文「软件测试，Windows 2026\nHello World! 中文识别。」
+  识别「软件测试，Windows 2026\nHello World！ 中文识别。」
+  存在差异，以上保留原始标点、空格和换行
+OCR blank (230x68, 77 ms)
+  原文「」
+  识别「」
+  逐字一致
+OCR dark (326x188, 264 ms)
+  原文「Project report 2048\n中文连续文字\n工具 Office 365 示例\nFile2026」
+  识别「Project report 2048\n中文连续文字\n工具 Office 365 示例\nFile2026」
+  逐字一致
+OCR gradient (380x76, 195 ms)
+  原文「ScreenTest2026中文识别」
+  识别「ScreenTest2026中文识别」
+  逐字一致
+PASS OcrTests.Run
+Loaded locally: WorKit.dll
+Loaded locally: coreclr.dll
+Loaded locally: onnxruntime.dll
+Loaded locally: Microsoft.ML.OnnxRuntime.dll
+System dependency: C:\WINDOWS\SYSTEM32\MSVCP140.dll 14.50.35719.0
+System dependency: C:\WINDOWS\SYSTEM32\VCRUNTIME140_1.dll 14.50.35719.0
+System dependency: C:\WINDOWS\SYSTEM32\VCRUNTIME140.dll 14.50.35719.0
+System dependency: C:\WINDOWS\SYSTEM32\MSVCP140_1.dll 14.50.35719.0
+PASS Program.RuntimePaths
+
+Desktop test copy: D:\codex_workspace\WorKit\.work\verify-021\desktop\WorKit.exe

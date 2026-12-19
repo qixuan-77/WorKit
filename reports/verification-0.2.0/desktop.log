@@ -1,0 +1,58 @@
+Virtual screen {X=0,Y=0,Width=2560,Height=3200}, monitors {X=0,Y=0,Width=2560,Height=1600} {X=0,Y=1600,Width=2560,Height=1600}
+T01 PASS pid 16308, notification icon id 1 found by shell.
+K01 K08 default history registered, digits free, Alt+F1 available before launch=True.
+T19 notification icon removed.
+T01 PASS pid 42380, notification icon id 1 found by shell.
+T03 PASS saved Ctrl+Shift+F9, restarted, registered. Single instance PASS.
+C01–03 C10 P01 P06–09 P11 S01–02 PASS external text/image, privacy, hover, binding, original position, pixels and repeat.
+T19 notification icon removed.
+T01 PASS pid 26976, notification icon id 1 found by shell.
+C11 S04 S05 S13 S14 PASS restart, Alt+1 text, Alt+2 image, position, count, pixels, repeat, no feedback.
+P15 C15 C16 PASS locked clipboard, pause and resume.
+History before cycles: GDI=43, USER=35, handles=463, privateMiB=17
+P10 PASS 12 panel cycles, Escape/toggle. GDI=70, USER=35, handles=463, privateMiB=21
+T02 PASS global shortcut from another process.
+T14 PASS clipboard sequence unchanged on Escape.
+T04 PASS monitor 1 {X=1128,Y=708,Width=304,Height=184}
+T12 PASS WM_LBUTTONDBLCLK copied pixels and closed capture.
+T04 PASS monitor 2 {X=1128,Y=2308,Width=304,Height=184}
+T05 PASS seam y=1600 result {X=1140,Y=1500,Width=280,Height=200}
+T06 PASS seam y=1600 result {X=1140,Y=1500,Width=280,Height=200}
+T07 PASS move + lower-right resize, final region {X=1148,Y=715,Width=427,Height=258}
+Recording PASS ordinary screenshot.
+F03 PASS ordinary copy preserved pixels, no new pin.
+T11 PASS Copy button, rectangle pixels and RichEdit paste in separate test process.
+Cancel at lower-left and Enter copy PASS, pins unchanged.
+T18 before: GDI=70, USER=36, handles=477, privateMiB=25
+T18 10 selection/edit/escape or undo/copy cycles without crash or open capture. After: GDI=70, USER=36, handles=477, privateMiB=24
+OCR panel 1: length 48, expected prefix=True
+Selection changed clipboard=True, copied status=True, busy=False
+Recording PASS OCR selection.
+Recording PASS OCR all.
+T16 PASS partial and full copy, 3 lines, Chinese, English, digits
+OCR panel 2: length 37, expected prefix=True
+Recording PASS OCR all.
+T17 PASS composite after mosaic, two visible lines remain; hidden digits absent
+T10 PASS active IME committed Chinese characters from pinyin and Space.
+T09 PASS 3 undo and 3 redo, checked each text and mosaic state.
+T08 PASS pen, rectangle, ellipse, arrow, text and mosaic in PNG.
+T10 Unicode WM_CHAR input, reopened and edited, mixed glyphs exported.
+T13 PASS Save As dialog, decoded 640x360, checked all pixels: .work\clipboard-t4\desktop\DrawCheck-35640c600ba343568f4067b404685775.png
+T10 PASS active IME committed Chinese characters from pinyin and Space.
+F20 PASS locked clipboard, retry warning, capture retained, no pin or clipboard change.
+Recording PASS annotated pin.
+F04 F05 F06 PASS one pin after retry, clipboard and pin match all six annotations in PNG.
+F04 PASS pasted the pinned image in the external RichEdit.
+F12 PASS close affordance appears, highlights and hides. Fixture id 0f893fe6340246edb3b44c2cba1093d5.
+F07 PASS off-center drag and return.
+F08 PASS straddled seam, down and up, upper DPI 168, lower DPI 168.
+F09 F10 F11 F19 PASS 8 resize directions, round trips, wheel, original pin and clipboard pixels.
+Tray double-click callback over a pin, then Escape PASS.
+F15 F16 F17 PASS three overlapping pins, overlay hit tests, recaptured annotated pixels.
+F13 F14 F18 PASS close button, local Escape, external Escape, text clipboard retained.
+F21 before: GDI=134, USER=63, handles=927, privateMiB=68
+F21 after 5 pin cycles, no open pins: GDI=134, USER=63, handles=926, privateMiB=69
+F21 after 10 pin cycles, no open pins: GDI=134, USER=65, handles=935, privateMiB=72
+F22 PASS NotifyIcon context menu exit with three pins, all windows gone.
+T19 notification icon removed.
+T19 PASS process ended and hotkey released.

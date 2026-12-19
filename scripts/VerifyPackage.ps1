@@ -1,7 +1,7 @@
 #requires -Version 7
 param(
     [ValidatePattern('^[A-Za-z][A-Za-z0-9._-]+$')]
-    [string]$Name = 'WorKit-0.1.1-win-x64',
+    [string]$Name = 'WorKit-0.2.1-win-x64',
     [ValidatePattern('^[A-Za-z][A-Za-z0-9._-]+$')]
     [string]$Run = ('verify-' + (Get-Date -Format yyyyMMdd-HHmmss))
 )

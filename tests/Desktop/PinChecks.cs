@@ -31,8 +31,13 @@ internal static partial class DesktopProbe
             Press(target, Keys.Tab);
             var park = Offset(Screens[0].Location, 64, 64);
             PointAt(target, park);
+            var prior = IndexHash();
             VerifyBusyClipboard(target, ToolbarButton(region, PinX, twoRows: true));
+            Check(IndexHash().SequenceEqual(prior), "Failed copy changed history.");
+            int count = Payloads();
             var pin = CopyAndPin(target, region, expected, twoRows: true);
+            VerifyRecording(prior, "annotated pin");
+            Check(Payloads() == count + 1, "Expected exactly one annotated pin payload.");
             Console.WriteLine("F04 F05 F06 PASS one pin after retry, clipboard and pin match all six annotations in PNG.");
             using (var receiver = new RichTextBox())
             {
@@ -340,7 +345,7 @@ internal static partial class DesktopProbe
         }, "Tray menu did not appear.");
         Pause(200);
         var r = Bounds(menu);
-        var exit = new Point(Center(r).X, r.Bottom - r.Height / 6);
+        var exit = new Point(Center(r).X, r.Bottom - r.Height / 10);
         Check(WindowFromPoint(exit) == menu && BelongsToApp(menu), "Tray exit target obscured.");
         Click(menu, exit);
         Check(App.WaitForExit(8000) && !KnownPins.Any(IsWindowVisible), "Exit left pins or running process.");

@@ -4,7 +4,13 @@ namespace WorKit;
 
 internal readonly record struct Hotkey(Keys KeysData)
 {
-    public static Hotkey Default => new(Keys.Control | Keys.Alt | Keys.A);
+    public const int Screenshot = -2, Panel = -1;
+    public static Hotkey Default => new(Keys.Alt | Keys.F1);
+    public static Hotkey History => new(Keys.Alt | Keys.F2);
+    public static Hotkey Digit(int digit) => new(Keys.Alt | (Keys.D0 + digit));
+    public bool Reserved => KeysData == (Keys.Control | Keys.V) ||
+        (KeysData & Keys.Modifiers) == Keys.Alt && ((KeysData & Keys.KeyCode) is
+            >= Keys.D0 and <= Keys.D9 or >= Keys.F3 and <= Keys.F12);
     public uint KeyCode => (uint)(KeysData & Keys.KeyCode);
 
     // RegisterHotKey uses MOD_ALT, MOD_CONTROL, MOD_SHIFT, not Keys.Modifiers.
@@ -67,90 +73,110 @@ internal readonly record struct Hotkey(Keys KeysData)
     }
 }
 
-internal static class HotkeyStore
+internal interface IHotkeyApi
 {
-    private static readonly string FilePath = Path.Combine(AppContext.BaseDirectory, "WorKit.hotkey");
+    int Register(int id, uint modifiers, uint code);
+    void Release(int id);
+}
 
-    public static Hotkey Read(out string? warning)
+internal sealed class NativeHotkeys(nint handle) : IHotkeyApi
+{
+    public int Register(int id, uint modifiers, uint code) =>
+        RegisterHotKey(handle, id, modifiers, code) ? 0 : Marshal.GetLastWin32Error();
+
+    public void Release(int id) => UnregisterHotKey(handle, id);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool RegisterHotKey(nint hwnd, int id, uint modifiers, uint vk);
+
+    [DllImport("user32.dll")]
+    private static extern bool UnregisterHotKey(nint hwnd, int id);
+}
+
+// All registration changes run on the window thread. Retain existing handles
+// until the new set is persisted. Swapping two actions needs no re-registration.
+internal sealed class HotkeyRegistration(IHotkeyApi api) : IDisposable
+{
+    private const uint NoRepeat = 0x4000;
+    private Dictionary<int, Hotkey> _requested = [];
+    private Dictionary<int, (int Action, Hotkey Key)> _active = [];
+    private Dictionary<int, string> _errors = [];
+    private readonly HashSet<int> _held = [];
+    private int _next;
+    private bool _disposed;
+
+    public bool Resolve(nint id, out (int Action, Hotkey Key) binding) => _active.TryGetValue((int)id, out binding);
+    public Hotkey? Active(int action) => _active.Values.Where(x => x.Action == action).Select(x => (Hotkey?)x.Key).FirstOrDefault();
+    public string Status(int action) => Active(action) != null ? "已注册" : _errors.GetValueOrDefault(action, "未绑定");
+    public bool HasPasteKey => _active.Values.Any(x => x.Key.KeysData == (Keys.Control | Keys.V));
+    public string? Warning => _errors.Count == 0 ? null :
+        string.Join("，", _errors.Select(e => $"{Name(e.Key)} {_requested[e.Key]} {e.Value}")) + "。请在设置中调整。";
+    private static string Name(int action) => action switch
     {
-        warning = null;
+        Hotkey.Screenshot => "截图", Hotkey.Panel => "历史面板", _ => "快捷粘贴"
+    };
+
+    public async Task<string?> ApplyAsync(Dictionary<int, Hotkey> wanted, Func<Task>? persist = null, int? binding = null)
+    {
+        var staged = new Dictionary<int, (int Action, Hotkey Key)>();
+        var errors = new Dictionary<int, string>();
+        var owners = new Dictionary<Hotkey, int>();
         try
         {
-            if (!File.Exists(FilePath)) return Hotkey.Default;
-            if (new FileInfo(FilePath).Length < 128 &&
-                Hotkey.TryParse(File.ReadAllText(FilePath), out var key)) return key;
-            warning = "快捷键配置无效，已尝试使用默认组合。请重新保存。";
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            warning = "无法读取快捷键配置，已尝试使用默认组合。请检查应用目录权限。";
-        }
-        return Hotkey.Default;
-    }
+            foreach (var (action, key) in wanted)
+            {
+                bool modified = !_requested.TryGetValue(action, out var previous) || previous != key;
+                if (!owners.TryAdd(key, action))
+                {
+                    int first = owners[key];
+                    if (persist != null && (modified || binding == action || _requested.GetValueOrDefault(first) != key))
+                        return $"{key} 同时用于{ Name(first) }和{ Name(action) }，请更换组合。";
+                    errors[action] = "组合冲突";
+                    continue;
+                }
+                if (persist != null && modified && action < 0 && key.Reserved)
+                    return $"{key} 为系统、固定粘贴或后续功能预留，请更换组合。";
 
-    public static void Write(Hotkey key)
-    {
-        string temporary = FilePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            File.WriteAllText(temporary, key.ToString());
-            File.Move(temporary, FilePath, overwrite: true);
+                int id = _active.FirstOrDefault(x => x.Value.Key == key).Key;
+                if (id == 0)
+                {
+                    do { _next = _next % 0xbfff + 1; } while (_held.Contains(_next));
+                    id = _next;
+                    int error = api.Register(id, key.Modifiers | NoRepeat, key.KeyCode);
+                    if (error != 0)
+                    {
+                        errors[action] = error == 1409 ? "外部占用" : $"错误 {error}";
+                        if (persist != null && (modified || action == binding))
+                            return $"{Name(action)} {key} 注册失败（{errors[action]}），请更换组合或解除其他软件的占用。";
+                        continue;
+                    }
+                    _held.Add(id);
+                }
+                staged.Add(id, (action, key));
+            }
+
+            if (persist != null) await persist();
+            if (_disposed) return "应用正在退出。";
+            _active = staged;
+            _requested = wanted;
+            _errors = errors;
+            return null;
         }
         finally
         {
-            if (File.Exists(temporary)) File.Delete(temporary);
-        }
-    }
-}
-
-internal sealed class HotkeyRegistration(IntPtr handle) : IDisposable
-{
-    private const uint NoRepeat = 0x4000;
-    private int _activeId;
-    public Hotkey? Active { get; private set; }
-    public bool Matches(IntPtr id) => Active.HasValue && id == _activeId;
-
-    // Keep the previous registration working until both new registration and save succeed.
-    public string? Apply(Hotkey key, bool save)
-    {
-        bool changed = Active != key;
-        int candidate = _activeId == 1 ? 2 : 1;
-        if (changed && !RegisterHotKey(handle, candidate, key.Modifiers | NoRepeat, key.KeyCode))
-        {
-            int error = Marshal.GetLastWin32Error();
-            return error == 1409
-                ? $"{key} 已被占用，请尝试其他组合。"
-                : $"无法注册 {key}（系统错误 {error}），请尝试其他组合。";
-        }
-
-        if (save)
-        {
-            try { HotkeyStore.Write(key); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            foreach (int id in _held.Except(_active.Keys).ToArray())
             {
-                if (changed) UnregisterHotKey(handle, candidate);
-                return "无法保存设置，请确认应用目录可写且 WorKit.hotkey 未被占用。";
+                api.Release(id);
+                _held.Remove(id);
             }
         }
-
-        if (changed)
-        {
-            if (Active.HasValue) UnregisterHotKey(handle, _activeId);
-            _activeId = candidate;
-            Active = key;
-        }
-        return null;
     }
 
     public void Dispose()
     {
-        if (Active.HasValue) UnregisterHotKey(handle, _activeId);
-        Active = null;
+        _disposed = true;
+        foreach (int id in _held) api.Release(id);
+        _held.Clear();
+        _active.Clear();
     }
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint vk);
-
-    [DllImport("user32.dll")]
-    private static extern bool UnregisterHotKey(IntPtr hwnd, int id);
 }

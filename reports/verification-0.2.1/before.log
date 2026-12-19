@@ -1,0 +1,5 @@
+DEMO display={X=84,Y=0,Width=2476,Height=1600}, panel={X=960,Y=0,Width=1600,Height=1600}, dpi=168
+row=0, slot=-1, bounds={X=1083,Y=317,Width=1354,Height=965}, foreground=True, capture=False, topmost=False, ownerAbove=True, ownerEnabled=False, blocked=11
+FAIL System.Exception: Binding dialog hidden, outside the source monitor, or not clickable.
+   at WorKit.BindingTests.Exercise(HistoryPanel panel, ClipboardController controller, Rectangle work, String root, Int32 monitor) in D:\codex_workspace\WorKit\tests\BindingTests.cs:line 74
+   at WorKit.BindingTests.Run() in D:\codex_workspace\WorKit\tests\BindingTests.cs:line 33

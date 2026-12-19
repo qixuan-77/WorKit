@@ -3,11 +3,16 @@ namespace WorKit;
 internal static class Program
 {
     [STAThread]
-    public static int Main()
+    public static int Main(string[] args)
     {
         int errors = 0;
+        if (args is ["--binding"]) Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+        Application.EnableVisualStyles();
         Console.OutputEncoding = System.Text.Encoding.UTF8;
-        foreach (Action run in new Action[] { ShellTests.Run, EditingTests.Run, ScreenLayout, Output,
+        if (args is ["--binding"]) return BindingTests.Run();
+        if (args is ["--render"]) { InterfaceTests.Run(); return 0; }
+        foreach (Action run in new Action[] { ShellTests.Run, HistoryTests.Run, ClipboardIoTests.Run,
+                     LayoutTests.Run, InterfaceTests.Run, EditingTests.Run, ScreenLayout, Output,
                      Toolbar, CopySelection, PinGeometryTests.Run, OcrTests.Run, RuntimePaths })
         {
             var name = run.Method.DeclaringType!.Name + "." + run.Method.Name;

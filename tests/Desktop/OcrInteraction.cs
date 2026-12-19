@@ -53,16 +53,20 @@ internal static partial class DesktopProbe
                 Pause(120);
                 Check(OcrControl(target, "已选择 4 个字符，按 Ctrl+C 复制", false) != 0, "Expected four selected characters.");
                 uint prior = GetClipboardSequenceNumber();
+                byte[] selection = IndexHash();
                 OcrClickButton(target,"复制所选");
                 Console.WriteLine($"Selection changed clipboard={prior != GetClipboardSequenceNumber()}, " +
                     $"copied status={OcrControl(target, "已复制所选文字", false) != 0}, " +
                     $"busy={OcrControl(target,"剪贴板被占用或不可用，文字已保留，请稍后重试。",false) != 0}");
                 Wait(() => Clipboard.GetText() == "软件测试", "Selected text not copied.");
+                VerifyRecording(selection, "OCR selection");
             }
             uint seq = GetClipboardSequenceNumber();
+            byte[] previous = IndexHash();
             OcrClickButton(target,"复制全部");
             Wait(() => GetClipboardSequenceNumber() != seq && Clipboard.ContainsText(), "Copy all failed.");
             string all = Clipboard.GetText().ReplaceLineEndings("\n");
+            VerifyRecording(previous, "OCR all");
             Check(all.Contains("软件测试") && all.Contains("Windows 2026") &&
                 all.Contains("Hello World") && all.Contains("中文识别") &&
                 all.Contains("583729") == (pass == 0) && all.Split('\n').Length == 3 - pass,

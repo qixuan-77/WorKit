@@ -164,6 +164,14 @@ internal static partial class DesktopProbe
         return true;
     }
 
+    private static bool AltAvailable(Keys key)
+    {
+        const int id = 0x498;
+        if (!RegisterHotKey(0, id, 1, (uint)key)) return false;
+        Check(UnregisterHotKey(0, id), "Temporary Alt hotkey could not be released.");
+        return true;
+    }
+
     private static bool BelongsToApp(nint hwnd)
     {
         if (hwnd == 0 || App == null || App.HasExited) return false;

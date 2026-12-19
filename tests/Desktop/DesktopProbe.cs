@@ -7,7 +7,7 @@ namespace WorKit.DesktopTests;
 internal static partial class DesktopProbe
 {
     private const string Tray = "WorKit.Tray";
-    private const string Settings = "WorKit · 快捷键设置";
+    private const string Settings = "WorKit · 设置";
     private const string Capture = "WorKit · 截图";
     private static string Executable = "";
     private static Process App = null!;
@@ -23,7 +23,8 @@ internal static partial class DesktopProbe
     private static int Main(string[] args)
     {
         bool editorOnly = args.Length == 3 && args[2] == "--editor-only";
-        if ((!editorOnly && args.Length != 2) || args[1] != "--allow-clipboard" || !Path.IsPathFullyQualified(args[0])
+        bool clipboardOnly = args.Length == 3 && args[2] == "--clipboard-only";
+        if ((!editorOnly && !clipboardOnly && args.Length != 2) || args[1] != "--allow-clipboard" || !Path.IsPathFullyQualified(args[0])
             || !string.Equals(Path.GetFileName(args[0]), "WorKit.exe", StringComparison.OrdinalIgnoreCase))
         {
             Console.Error.WriteLine("Usage: Desktop.exe <absolute-path-to-fresh-WorKit.exe> --allow-clipboard");
@@ -36,19 +37,37 @@ internal static partial class DesktopProbe
             Check(File.Exists(Executable), "Executable not found.");
             Check(Executable.Split(Path.DirectorySeparatorChar).Contains(".work", StringComparer.OrdinalIgnoreCase),
                 "Use a fresh verification copy under .work.");
-            Check(!File.Exists(Config), "Use a freshly extracted copy without WorKit.hotkey.");
+            Check(Executable[1] == ':' && new DriveInfo(Executable[..3]).DriveType == DriveType.Fixed,
+                "Test profile requires a local fixed disk.");
+            Check(!Directory.Exists(Profile) && !File.Exists(Path.Combine(Path.GetDirectoryName(Executable)!, "WorKit.hotkey")),
+                "Use a freshly extracted copy without test data or legacy configuration.");
             Check(Environment.UserInteractive, "Requires an interactive Windows session.");
             Screens = Screen.AllScreens.Select(s => s.Bounds).OrderBy(s => s.Top).ThenBy(s => s.Left).ToArray();
             Virtual = SystemInformation.VirtualScreen;
             Console.WriteLine($"Virtual screen {Virtual}, monitors {string.Join(" ", Screens)}");
             Check(Screens.Length > 0, "No monitor.");
             CheckIdle();
+            Check(AltAvailable(Keys.F2) && AltAvailable(Keys.D1) && AltAvailable(Keys.D2),
+                "Alt+F2/1/2 already used. Refusing to trigger another application's hotkeys.");
+            bool captureAvailable = AltAvailable(Keys.F1);
             Shortcut = new[] { Keys.F9, Keys.F10, Keys.F11, Keys.F8, Keys.F20, Keys.F21 }
                 .Select(k => k | Keys.Control | Keys.Shift).First(Available);
 
             CoverDisplays();
             Foreground(Covers[0].Handle);
             Start();
+            Wait(() => !AltAvailable(Keys.F2) && (!captureAvailable || !AltAvailable(Keys.F1)),
+                "Default shortcuts not registered.");
+            Check(AltAvailable(Keys.D1) && AltAvailable(Keys.D2), "Unbound digits registered.");
+            Console.WriteLine($"K01 K08 default history registered, digits free, Alt+F1 available before launch={captureAvailable}.");
+            if (captureAvailable && Find(Settings) == 0)
+            {
+                var chosen = Shortcut;
+                Shortcut = Keys.Alt | Keys.F1;
+                try { Cancel(BeginCapture()); }
+                finally { Shortcut = chosen; }
+                Console.WriteLine("K01 PASS Alt+F1 opened the capture overlay.");
+            }
             using (var duplicate = Launch())
                 Check(duplicate.WaitForExit(7000) && duplicate.ExitCode == 0, "Duplicate instance did not exit.");
             Wait(() => IsWindowVisible(Find(Settings)), "Settings not shown after second launch.");
@@ -59,18 +78,36 @@ internal static partial class DesktopProbe
             Press(settings, Keys.Enter);
             Wait(() => Find(Settings) == 0 && File.Exists(Config), "Settings not saved.");
             var combination = "Ctrl+Shift+" + (Shortcut & Keys.KeyCode);
-            Check(File.ReadAllText(Config).Trim() == combination && !Available(Shortcut), "Wrong key registered.");
+            using (var json = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(Config)))
+                Check(json.RootElement.GetProperty("Capture").GetString() == combination &&
+                      json.RootElement.GetProperty("History").GetString() == "Alt+F2" &&
+                      !Available(Shortcut), "Wrong key registered.");
             Stop();
+            Check(AltAvailable(Keys.F2), "History hotkey not released.");
             Start();
-            Wait(() => !Available(Shortcut), "Hotkey not registered after restart.");
+            Wait(() => !Available(Shortcut) && !AltAvailable(Keys.F2), "Hotkey not registered after restart.");
             Check(Find(Settings) == 0, "Unexpected conflict on restart.");
             Console.WriteLine($"T03 PASS saved {combination}, restarted, registered. Single instance PASS.");
 
-            if (!editorOnly) VerifyCapture();
+            if (!editorOnly)
+            {
+                VerifyClipboardHistory();
+                if (clipboardOnly)
+                {
+                    Stop();
+                    Check(AltAvailable(Keys.F2) && AltAvailable(Keys.D1) && AltAvailable(Keys.D2),
+                        "Clipboard keys not released at exit.");
+                    Console.WriteLine("K10 PASS clipboard-only run, all active test shortcuts released.");
+                    return 0;
+                }
+                VerifyCapture();
+            }
             ExtraTests();
             Check(KnownPins.Count == 3 && Pins().SetEquals(KnownPins), "Expected three pins before tray exit.");
             VerifyTrayExit();
             Stop();
+            Check(AltAvailable(Keys.F2) && AltAvailable(Keys.D1) && AltAvailable(Keys.D2),
+                "Clipboard keys not released at exit.");
             Check(!KnownPins.Any(IsWindowVisible), "Pin still visible after tray shutdown.");
             Console.WriteLine("T19 PASS process ended and hotkey released.");
         }
@@ -106,7 +143,8 @@ internal static partial class DesktopProbe
         VerifyRepetition();
     }
 
-    private static string Config => Path.Combine(Path.GetDirectoryName(Executable)!, "WorKit.hotkey");
+    private static string Profile => Path.Combine(Path.GetDirectoryName(Executable)!, "demo-user");
+    private static string Config => Path.Combine(Profile, "WorKit", "WorKit.settings.json");
 
     private static void CheckIdle()
     {
@@ -117,7 +155,8 @@ internal static partial class DesktopProbe
 
     private static Process Launch() => Process.Start(new ProcessStartInfo(Executable)
     {
-        WorkingDirectory = Path.GetDirectoryName(Executable)!, UseShellExecute = false
+        WorkingDirectory = Path.GetDirectoryName(Executable)!, UseShellExecute = false,
+        Environment = { ["LOCALAPPDATA"] = Profile }
     }) ?? throw new InvalidOperationException("Process creation failed.");
 
     private static void Start()
