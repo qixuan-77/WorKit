@@ -3,8 +3,8 @@ namespace WorKit;
 internal sealed class ShortcutForm : SettingsDialog
 {
     private readonly ClipboardController _controller;
-    private readonly Panel[] _pages = [new(), new(), new()];
-    private readonly ActionButton[] _tabs = new ActionButton[3];
+    private readonly Panel[] _pages = [new(), new(), new(), new()];
+    private readonly ActionButton[] _tabs = new ActionButton[4];
     private readonly ActionButton[] _fields = new ActionButton[2];
     private readonly Hotkey[] _keys;
     private readonly Label[] _states = new Label[2];
@@ -17,17 +17,20 @@ internal sealed class ShortcutForm : SettingsDialog
     private readonly Label _usage;
     private readonly ActionButton _clearHistory;
     private readonly SettingsSlots _slots;
+    private readonly CheckBox _aiPin = new() { Text = "AI 生成图片后自动显示浮窗", AutoSize = true };
+    private readonly System.Windows.Forms.Timer _aiTimer = new() { Interval = 250 };
+    private Action? _refreshAi;
     private int _target, _page;
     private bool _saving, _lastRecording;
 
-    public ShortcutForm(ClipboardController controller) : base("设置", new Size(760, 556))
+    public ShortcutForm(ClipboardController controller, AiService? ai = null) : base("设置", new Size(760, 556))
     {
         _controller = controller;
         var current = controller.Settings;
         _keys = [current.Capture, current.History];
         StartPosition = FormStartPosition.CenterScreen;
-        string[] names = ["全局快捷键", "剪贴板", "快捷粘贴"];
-        Symbol[] icons = [Symbol.Keyboard, Symbol.Clipboard, Symbol.Bolt];
+        string[] names = ["全局快捷键", "剪贴板", "快捷粘贴", "AI 模型"];
+        Symbol[] icons = [Symbol.Keyboard, Symbol.Clipboard, Symbol.Bolt, Symbol.Image];
         for (int i = 0; i < _pages.Length; i++)
         {
             int index = i;
@@ -123,12 +126,85 @@ internal sealed class ShortcutForm : SettingsDialog
             Bounds = new Rectangle(0, 49, 712, 360)
         };
         slots.Controls.Add(_slots);
+        _aiPin.Checked = current.AiPin;
+        BuildAiPage(_pages[3], ai);
         controller.Store.Changed += HistoryChanged;
         controller.Updated += SettingsUpdated;
         SettingsUpdated();
         SelectPage(0);
         ResumeLayout(true);
         ActiveControl = _save;
+    }
+
+    private void BuildAiPage(Panel page, AiService? ai)
+    {
+        LabelAt(page, "本地 AI 模型", new(0, 13, 350, 38), Heading);
+        LabelAt(page, "在本机理解文字与图片。选取截图后，可按描述生成统计图、流程图或架构图。",
+            new(0, 52, 710, 28), ink: Theme.Muted);
+        Divider(page, 96, 712);
+        LabelAt(page, ai?.ModelName ?? "AI 服务不可用", new(0, 109, 310, 30), Bold);
+        var info = ai == null ? "" : $"版本 {ai.ModelVersion}    ·    下载 {ai.DownloadBytes / 1073741824d:0.00} GiB";
+        LabelAt(page, info, new(313, 109, 399, 30), Small, Theme.Muted).TextAlign = ContentAlignment.MiddleRight;
+        var status = LabelAt(page, "", new(0, 143, 635, 48));
+        var fraction = LabelAt(page, "", new(640, 143, 72, 48), Bold, Theme.Accent);
+        fraction.TextAlign = ContentAlignment.MiddleRight;
+        var progress = new ProgressBar { Bounds = new(2, 195, 708, 8), AccessibleName = "模型下载进度" };
+        page.Controls.Add(progress);
+        var install = ButtonAt(page, "下载模型", new(0, 218, 142, 38), primary: true);
+        var verify = ButtonAt(page, "检查完整性", new(155, 218, 127, 38));
+        var cancel = ButtonAt(page, "取消下载", new(295, 218, 116, 38));
+        var delete = ButtonAt(page, "删除模型", new(596, 218, 116, 38), danger: true);
+        LabelAt(page, "模型操作立即生效。关闭设置后继续下载，取消下载后可重试续传。",
+            new(0, 262, 710, 30), Small, Theme.Muted);
+        Divider(page, 306, 712);
+        _aiPin.Location = new Point(3, 328);
+        page.Controls.Add(_aiPin);
+        LabelAt(page, "关闭后仍会自动复制。若生成期间复制了其他内容，请在生成窗口手动复制结果。",
+            new(0, 359, 710, 30), Small, Theme.Muted);
+        install.Enabled = verify.Enabled = delete.Enabled = progress.Visible = cancel.Visible = false;
+        if (ai == null) return;
+
+        void RefreshState()
+        {
+            var model = ai.Status;
+            status.Text = model.Busy || model.Available ? model.Message :
+                (model.Installed ? "不可用" : "未安装") + "  ·  " + model.Message;
+            status.ForeColor = model.Available ? Theme.Accent :
+                model.Busy || !model.Installed ? Theme.Muted : Theme.Warning;
+            progress.Visible = model.Percent >= 0;
+            progress.Value = Math.Clamp(model.Percent, 0, 100);
+            fraction.Text = model.Percent >= 0 ? $"{progress.Value}%" : "";
+            install.Text = model.Available ? "更新模型" : model.Installed ? "修复 / 重试" : "下载模型";
+            install.Enabled = !model.Busy;
+            cancel.Visible = model.CanCancel;
+            verify.Enabled = delete.Enabled = !model.Busy && model.Installed;
+        }
+        async Task RunAsync(Func<Task> operation)
+        {
+            try
+            {
+                ShowNotice(_controller.Warning);
+                Task pending = operation();
+                RefreshState();
+                await pending;
+            }
+            catch (OperationCanceledException) { /* The service exposes cancellation in Status. */ }
+            catch (AiException ex) { ShowNotice(ex.Message); }
+            catch (Exception) { ShowNotice("模型操作失败，请检查网络和本地目录权限后重试。"); }
+            if (!IsDisposed) RefreshState();
+        }
+        install.Click += async (_, _) => await RunAsync(ai.InstallAsync);
+        cancel.Click += (_, _) => ai.CancelDownload();
+        verify.Click += async (_, _) => await RunAsync(ai.VerifyAsync);
+        delete.Click += async (_, _) =>
+        {
+            if (MessageBox.Show(this, "删除当前模型和未完成的下载？截图 AI 生图将停用，重新下载后可恢复。原有截图、OCR 和剪贴板功能不受影响。",
+                "删除 AI 模型", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                await RunAsync(ai.DeleteAsync);
+        };
+        _refreshAi = RefreshState;
+        _aiTimer.Tick += (_, _) => RefreshState();
     }
 
     private void SelectKey(int index)
@@ -153,6 +229,8 @@ internal sealed class ShortcutForm : SettingsDialog
     internal void SelectPage(int index)
     {
         _page = index;
+        _aiTimer.Enabled = index == 3 && _refreshAi != null;
+        if (index == 3) _refreshAi?.Invoke();
         for (int i = 0; i < _tabs.Length; i++)
         {
             _pages[i].Visible = _tabs[i].Selected = i == index;
@@ -178,15 +256,16 @@ internal sealed class ShortcutForm : SettingsDialog
         {
             1 => "内容在本机加密保存。复制敏感信息前，建议先暂停记录。",
             2 => "解除绑定会释放快捷键。普通历史中的同一内容仍会保留。",
+            3 => "仅下载模型需要联网。点击「保存」应用浮窗设置。",
             _ => "如有冲突，请调整组合键或解除其他软件的占用。"
         };
     }
 
-    private async Task SaveAsync()
+    internal async Task SaveAsync()
     {
         if (_saving) return;
         var value = new AppSettings(_keys[0], _keys[1], _record.Checked, (int)_count.Value,
-            (int)_capacity.Value, _position);
+            (int)_capacity.Value, _position, _aiPin.Checked);
         if ((_controller.Store.Entries.Count > value.MaxCount || _controller.Store.TotalBytes > value.MaxBytes) &&
             MessageBox.Show(this, "新上限会移除最早的普通历史记录。继续保存？", "调整历史容量",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
@@ -256,6 +335,7 @@ internal sealed class ShortcutForm : SettingsDialog
     {
         if (disposing)
         {
+            _aiTimer.Dispose();
             _controller.Store.Changed -= HistoryChanged;
             _controller.Updated -= SettingsUpdated;
         }

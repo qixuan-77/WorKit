@@ -1,0 +1,3 @@
+PASS new hidden Windows desktop confirmed. No SwitchDesktop or system input.
+SKIP packaged startup: another instance already present.
+PASS real form, WM_SETTEXT, CPU model, memory clipboard pixels, conflict=False, pins=1, dpi=168, 52875ms

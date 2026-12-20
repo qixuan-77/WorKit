@@ -1,0 +1,12 @@
+PASS new hidden Windows desktop confirmed. No SwitchDesktop or system input.
+SKIP packaged startup: another instance already present.
+Starting DEMO enabled=True, conflict=False
+Prompt shown
+Submitted
+In-memory delivery, changed=False
+Opening PinForm
+Prompt closed
+Prompt handle destroyed
+Generation finished
+Verified counts and bounds
+Hidden desktop deadline exceeded

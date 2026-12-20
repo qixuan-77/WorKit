@@ -1,0 +1,61 @@
+PASS ShellTests.Run
+PASS HistoryTests.Run
+PASS ClipboardIoTests.Run
+PASS LayoutTests.Run
+DEMO 200 rows, 196 scroll/render steps in 366 ms.
+DEMO 150 off-screen panel lifetimes, GDI objects 48 -> 50.
+DEMO interface renders: D:\codex_workspace\WorKit\tests\bin\Release\net10.0-windows\win-x64\demo-e83ebac744d342d7abab832ccf76293d
+PASS InterfaceTests.Run
+PASS EditingTests.Run
+PASS Program.ScreenLayout
+PASS Program.Output
+PASS Program.Toolbar
+PASS Program.CopySelection
+PASS PinGeometryTests.Run
+OCR fixtures: D:\codex_workspace\WorKit\tests\bin\Release\net10.0-windows\win-x64\fixtures\20261219-104023-7565495
+OCR mixed (430x174, 493 ms)
+  原文「软件测试，Windows 2026\n编号 583729\nHello World! 中文识别。」
+  识别「软件测试，Windows 2026\n编号 583729\nHello World！ 中文识别。」
+  存在差异，以上保留原始标点、空格和换行
+OCR mosaic (430x174, 287 ms)
+  原文「软件测试，Windows 2026\nHello World! 中文识别。」
+  识别「软件测试，Windows 2026\nHello World！ 中文识别。」
+  存在差异，以上保留原始标点、空格和换行
+OCR blank (230x68, 83 ms)
+  原文「」
+  识别「」
+  逐字一致
+OCR dark (326x188, 265 ms)
+  原文「Project report 2048\n中文连续文字\n工具 Office 365 示例\nFile2026」
+  识别「Project report 2048\n中文连续文字\n工具 Office 365 示例\nFile2026」
+  逐字一致
+OCR gradient (380x76, 201 ms)
+  原文「ScreenTest2026中文识别」
+  识别「ScreenTest2026中文识别」
+  逐字一致
+PASS OcrTests.Run
+Loaded locally: WorKit.dll
+Loaded locally: coreclr.dll
+Loaded locally: onnxruntime.dll
+Loaded locally: Microsoft.ML.OnnxRuntime.dll
+System dependency: C:\WINDOWS\SYSTEM32\MSVCP140.dll 14.50.35719.0
+System dependency: C:\WINDOWS\SYSTEM32\VCRUNTIME140.dll 14.50.35719.0
+System dependency: C:\WINDOWS\SYSTEM32\VCRUNTIME140_1.dll 14.50.35719.0
+System dependency: C:\WINDOWS\SYSTEM32\MSVCP140_1.dll 14.50.35719.0
+PASS Program.RuntimePaths
+DEMO synthetic GGUF + test double: cold startup, serialization, cancellation, idle, corruption, exit
+PASS AiServiceTests.Run
+DEMO model store: HTTP error, cancel, resume, retry, SHA-256, update and delete
+DEMO AI settings: D:\codex_workspace\WorKit\tests\bin\Release\net10.0-windows\win-x64\demo-settings-803a22c682a24ad69bc83aa9ecc86367\ai-settings.png
+PASS AiSettingsTests.Run
+DEMO WM_CHAR length=1 enabled=True
+DEMO EM_REPLACESEL clear length=0 enabled=False
+DEMO WM_SETTEXT length=5 enabled=False
+FAIL AiCaptureTests.Run System.Exception: Stale submit button after WM_SETTEXT
+   at WorKit.AiCaptureTests.<>c__DisplayClass2_0.<NativeEntry>g__CheckEntry|7(String name, String text) in D:\codex_workspace\WorKit\tests\AiCaptureTests.cs:line 57
+   at WorKit.AiCaptureTests.NativeEntry() in D:\codex_workspace\WorKit\tests\AiCaptureTests.cs:line 66
+   at WorKit.AiCaptureTests.Run() in D:\codex_workspace\WorKit\tests\AiCaptureTests.cs:line 16
+   at WorKit.Program.Main(String[] args) in D:\codex_workspace\WorKit\tests\Program.cs:line 23
+PASS ChartTests.Run
+PASS ChartEvidenceTests.Run
+PASS DiagramEvidenceTests.Run

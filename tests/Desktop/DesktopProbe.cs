@@ -22,9 +22,12 @@ internal static partial class DesktopProbe
     [STAThread]
     private static int Main(string[] args)
     {
+        if (args is ["--guard-test"]) return CheckGuards();
         bool editorOnly = args.Length == 3 && args[2] == "--editor-only";
         bool clipboardOnly = args.Length == 3 && args[2] == "--clipboard-only";
-        if ((!editorOnly && !clipboardOnly && args.Length != 2) || args[1] != "--allow-clipboard" || !Path.IsPathFullyQualified(args[0])
+        bool smoke = args is [_, "--smoke"];
+        bool ai = args is [_, "--allow-clipboard", "--ai", _];
+        if ((!editorOnly && !clipboardOnly && !ai && args.Length != 2) || (!smoke && args[1] != "--allow-clipboard") || !Path.IsPathFullyQualified(args[0])
             || !string.Equals(Path.GetFileName(args[0]), "WorKit.exe", StringComparison.OrdinalIgnoreCase))
         {
             Console.Error.WriteLine("Usage: Desktop.exe <absolute-path-to-fresh-WorKit.exe> --allow-clipboard");
@@ -39,7 +42,9 @@ internal static partial class DesktopProbe
                 "Use a fresh verification copy under .work.");
             Check(Executable[1] == ':' && new DriveInfo(Executable[..3]).DriveType == DriveType.Fixed,
                 "Test profile requires a local fixed disk.");
-            Check(!Directory.Exists(Profile) && !File.Exists(Path.Combine(Path.GetDirectoryName(Executable)!, "WorKit.hotkey")),
+            Check((!Directory.Exists(Profile) || ai && Directory.Exists(Path.Combine(Profile,"WorKit","AI")) &&
+                !File.Exists(Config) && !Directory.Exists(Path.Combine(Profile,"WorKit","WorKit.data"))) &&
+                !File.Exists(Path.Combine(Path.GetDirectoryName(Executable)!, "WorKit.hotkey")),
                 "Use a freshly extracted copy without test data or legacy configuration.");
             Check(Environment.UserInteractive, "Requires an interactive Windows session.");
             Screens = Screen.AllScreens.Select(s => s.Bounds).OrderBy(s => s.Top).ThenBy(s => s.Left).ToArray();
@@ -53,6 +58,24 @@ internal static partial class DesktopProbe
             Shortcut = new[] { Keys.F9, Keys.F10, Keys.F11, Keys.F8, Keys.F20, Keys.F21 }
                 .Select(k => k | Keys.Control | Keys.Shift).First(Available);
 
+            if (smoke)
+            {
+                // Disable recording before launching. Do not open the clipboard or send input.
+                WriteDemoConfig();
+                Start();
+                Pause(2200);
+                Check(!App.HasExited && !Available(Shortcut) && Find(Settings) == 0, "Startup or registration failed.");
+                App.Refresh();
+                Console.WriteLine($"Idle WS {App.WorkingSet64} bytes, private {App.PrivateMemorySize64} bytes.");
+                Stop();
+                Console.WriteLine("PASS packaged startup, registered shortcut, shutdown, released shortcut.");
+                return 0;
+            }
+            if (ai)
+            {
+                VerifyAi(args[3]);
+                return 0;
+            }
             CoverDisplays();
             Foreground(Covers[0].Handle);
             Start();
@@ -118,9 +141,9 @@ internal static partial class DesktopProbe
         }
         finally
         {
+            ReleaseCovers();
             try { Stop(); }
             catch (Exception ex) { Console.Error.WriteLine("Cleanup failed: " + ex.Message); Failures++; }
-            foreach (var form in Covers) form.Dispose();
         }
         return Failures == 0 ? 0 : 1;
     }
@@ -211,7 +234,12 @@ internal static partial class DesktopProbe
     private static void Pause(int ms)
     {
         var timer = Stopwatch.StartNew();
-        do { Application.DoEvents(); Thread.Sleep(5); } while (timer.ElapsedMilliseconds < ms);
+        do
+        {
+            Application.DoEvents();
+            if (_abort) throw new OperationCanceledException("Desktop test stopped by user or safety timeout.");
+            Thread.Sleep(5);
+        } while (timer.ElapsedMilliseconds < ms);
     }
 
     private static Point Center(Rectangle r) => new(r.X + r.Width / 2, r.Y + r.Height / 2);

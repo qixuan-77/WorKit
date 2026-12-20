@@ -1,0 +1,23 @@
+{
+  "Kind": "line",
+  "Categories": [
+    "一季度",
+    "二季度",
+    "三季度"
+  ],
+  "Series": [
+    {
+      "Name": "增长率",
+      "Values": [
+        12.5,
+        8.25,
+        14.75
+      ]
+    }
+  ],
+  "Unit": "%",
+  "Estimated": false,
+  "Highlight": "",
+  "Title": "季度增长率",
+  "Palette": "blue"
+}

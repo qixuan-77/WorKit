@@ -11,12 +11,14 @@
     <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>0.2.1</Version>
+    <Version>0.3.0</Version>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.20.1" />
     <Content Include="models/*.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="../scripts/llama-b13494.sha256" LogicalName="WorKit.AiRuntime" />
+    <Content Include="../.work/llama-b13494/*" Link="inference/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <InternalsVisibleTo Include="WorKit.Tests" />
   </ItemGroup>
 </Project>

@@ -1,10 +1,10 @@
 # WorKit - Collection of tools
 
-Windows x64 个人工作工具。0.2.1 提供加密的剪贴板历史、快捷粘贴、跨屏截图、六种标注、图片浮窗和离线中英文 OCR。项目采用 [MIT](LICENSE) 许可。第三方组件和模型的许可见 [THIRD-PARTY.md](THIRD-PARTY.md)。
+Windows x64 个人工作工具。0.3.0 新增可选的本地通用大模型和截图 AI 生图。跨屏截图、六种标注、浮图、离线中英文 OCR、加密剪贴板历史和快捷粘贴均可独立使用。项目采用 [MIT](LICENSE) 许可，组件和模型许可见 [第三方说明](THIRD-PARTY.md)。
 
-**使用**　完整解压本地交付的 `artifacts/WorKit-0.2.1-win-x64.zip`，双击 `WorKit.exe`，按 **Alt+F1** 截图，按 **Alt+F2** 打开历史。若被占用，请通过设置改键。详见 [使用说明](USAGE.md)、[0.2.1 绑定窗口复测](reports/verification-0.2.1/REPORT.md)、[0.2.0 验收报告](reports/verification-0.2.0/REPORT.md)、[0.1.1 验收报告](reports/verification-0.1.1/REPORT.md) 和 [0.1.0 历史记录](reports/verification/REPORT.md)。
+**开始使用**　完整解压 `artifacts/WorKit-0.3.0-win-x64-r2.zip` 到新目录，双击 `WorKit.exe`。按 **Alt+F1** 截图，按 **Alt+F2** 打开历史。若快捷键被占用，请通过设置改键。升级前请保存需要的浮图，从托盘退出旧版。新版沿用已有设置、历史和固定内容。请使用 r2 修订包，其中修复了程序化填入文字后生成按钮仍为灰色、取消更新后模型状态误判和部分已标注图表的分类错配问题。
 
-0.2.1 修复了置顶历史面板遮挡「绑定快捷键」窗口的问题，保留 0.2.0 R2 的外部图片偏移修复。升级前请从托盘退出旧版。
+[使用说明与排障](USAGE.md) · [0.3.0 验证记录](reports/verification-0.3.0/REPORT.md) · [0.2.1 绑定窗口复测](reports/verification-0.2.1/REPORT.md) · [0.2.0 验收报告](reports/verification-0.2.0/REPORT.md) · [0.1.1 验收报告](reports/verification-0.1.1/REPORT.md) · [0.1.0 历史记录](reports/verification/REPORT.md)
 
 ## 剪贴板与全局快捷键
 
@@ -26,11 +26,21 @@ Windows x64 个人工作工具。0.2.1 提供加密的剪贴板历史、快捷�
 
 ## 截图与浮图
 
-工具栏右端依次为**取消、浮窗并复制、复制图片**。点击图钉后，选区的最终合成图同时出现在剪贴板和独立置顶浮窗中。青绿色双页按钮、Ctrl+C、Enter 和移动模式下双击选区只复制。保存 PNG 和取消截图都不创建浮图。
+工具栏右端依次为**取消、图钉、AI、复制图片**。点击图钉后，选区的最终合成图同时出现在剪贴板和独立置顶浮窗中。青绿色双页按钮、Ctrl+C、Enter 和移动模式下双击选区只复制。保存 PNG 和取消截图都不创建浮图。
 
-![实际工具栏在不同工具和缩放比例下的渲染](docs/toolbar-0.1.1.png)
+![截图工具栏，上排未安装模型，下排 AI 可用](docs/toolbar-0.3.0.png)
 
 按住图片内部可跨屏移动，拖动四边或角点等比缩放。可同时保留多张，点击其中一张将其置前。悬停时点右上角叉号，或选中后按 Esc，单独关闭该图。再次截图可直接框入已有浮图。移动、缩放和关闭不会改动剪贴板。退出托盘时释放所有浮图。
+
+## 截图 AI 生图
+
+1. 右键托盘，进入 [设置 → AI 模型](docs/ai-0.3.0.png)，点击「下载模型」。基础包包含推理运行库和 OCR 模型，大模型由用户主动下载。模型未就绪时 AI 按钮置灰，悬停可查看原因。
+2. 框选表格、含数据的文字、统计图、流程图或架构图，点击 **AI**。截图编辑器关闭，[独立输入窗](docs/prompt-0.3.0.png) 只保留含标注和马赛克的合成选区。输入「按销售额降序画横向条形图」或「纵向重画并保留判断分支」等要求。空白时「生成」不可用，输入后点「生成」或按 **Ctrl+Enter**。推理时可继续使用桌面，按 Esc 取消任务。
+3. 成功后复制生成图并默认展示置顶浮图。关闭「AI 生成图片后自动显示浮窗」仍会自动复制，手动图钉行为不变。若提交后剪贴板有变化或被占用，窗口保留生成图，可点「复制生成图片」取用。
+
+统计图支持柱状图、分组柱状图、横向条形图、折线图和饼图。原图无数值标签时，仅在单系列图的刻度与图形位置可交叉核实时估算，成图标明「估算值」。依据不足时停止生成。单次指令只输出图片，请对照原图复核数值、单位、箭头和层级。
+
+**资源与隐私**　[Qwen3-VL-4B-Instruct](THIRD-PARTY.md) 使用 Q4_K_M 量化和 Q8_0 视觉投影，合计 2,951,255,968 字节（约 2.75 GiB）。建议使用 16 GiB 或以上内存的电脑，预留 4 GiB 磁盘空间和 6 GiB 可用内存。安装后可完全离线使用 CPU 推理。WorKit 不上传选区和指令，不保存对话或中间截图。复制成功的生成图按原有剪贴板策略收录，敏感内容请先暂停记录。
 
 ## 设计与模块
 
@@ -50,6 +60,8 @@ Windows x64 个人工作工具。0.2.1 提供加密的剪贴板历史、快捷�
 | [Interaction.cs](src/Capture/Interaction.cs)、[Outputs.cs](src/Capture/Outputs.cs)、[OcrPanel.cs](src/Capture/OcrPanel.cs) | 文字输入、后台识别与取消、结果面板、剪贴板和保存 |
 | [PinForm.cs](src/Capture/PinForm.cs)、[PinGeometry.cs](src/Capture/PinGeometry.cs) | 独立图片窗口、悬停关闭、跨屏手势、等比缩放与可见区域约束 |
 | [Ocr](src/Ocr)、[models](src/models) | PP-OCRv4 检测与识别、行排序、字符与空格解码、本地 ONNX 文件 |
+| [AiService](src/Ai/AiService.cs)、[ModelStore](src/Ai/ModelStore.cs)、[LlamaEngine](src/Ai/LlamaEngine.cs) | 共享推理、下载与校验、llama.cpp 进程生命周期 |
+| [AiPrompt](src/Capture/AiPrompt.cs)、[ChartGenerator](src/Charts/ChartGenerator.cs)、[Charts](src/Charts) | 指令与结果交付、结构化提取、数值和关系校验、统计图与关系图绘制 |
 | [tests](tests)、[tests/Desktop](tests/Desktop) | 合成图测试、实际模型推理和 Windows 跨进程桌面验收 |
 
 ```mermaid
@@ -64,6 +76,12 @@ flowchart LR
     G -->|图钉命令且复制成功| K[浮窗接管裁切图]
     K -->|再次截图时保留可见图片| B
     F --> H[另存为 PNG]
+    F -->|AI| V[关闭截图并输入指令]
+    V --> W[本地视觉模型提取结构]
+    W --> X[校验数据和关系后绘图]
+    X -->|剪贴板未变化且可写| G
+    X -->|冲突或占用| Y[保留生成图供手动复制]
+    X -->|按设置| Z[生成图浮窗]
     F --> I[PP-OCRv4 本地推理]
     I --> J[可选择文字的结果面板]
     J -->|返回编辑| E
@@ -79,10 +97,18 @@ flowchart LR
     S --> T[核对焦点与权限后请求粘贴]
 ```
 
+### 复用本地 AI
+
+[TrayApp](src/Shell/TrayApp.cs) 持有一个 `AiService`。新功能调用 `await service.CompleteAsync(new AiRequest(systemPrompt, instruction, selection, jsonSchema), token, progress)`。纯文本可只传前两个参数，图像调用方须保留位图至请求结束。各次请求独立构造消息，服务检查 JSON 语法，业务层负责约束和核验字段。截图业务由本地绘图组件生成图片，不执行模型输出的代码。
+
+- [ModelStore](src/Ai/ModelStore.cs) 依照内置版本和哈希将文件保存在 `%LOCALAPPDATA%\WorKit\AI`，可续传并复用同一权重。更新按当前清单检查与修复。替换模型时同步核对许可、视觉投影、哈希、输出约束和真实样例。
+- 启动时检查本地文件，按需启动 llama.cpp。进程限本机回环地址，使用随机端口及访问密钥。最多接收四个任务，串行推理，含排队和加载限时四分钟，空闲约两分钟卸载。取消或退出时终止相关推理，Windows 作业对象负责子进程清理。
+- 提交时记录剪贴板序列号，自动复制前在打开剪贴板后复核。复制和展示浮图分别处理，暂停历史不影响写入。
+
 ### 维护要点
 
 - 使用 [Per-Monitor V2](https://learn.microsoft.com/en-us/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows) 和 [虚拟桌面](https://learn.microsoft.com/en-us/windows/win32/gdi/the-virtual-screen)。通过 [BitBlt](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-bitblt) 将整个桌面复制一次。屏幕坐标减去虚拟桌面原点即为图中像素坐标，不逐屏重采样。显示器缩放只影响界面。显示布局变化时关闭本次编辑。
-- 标注存储在整张冻结图的坐标系中。移动选区只改变裁切框。已提交标注就地重绘，撤销或修改时按顺序重建。马赛克按单元求当前合成像素均值。扩展工具时修改 Tool、MarkRenderer、EditBar 和手势分发，保留 Export 作为输出入口。
+- 标注存储在整张冻结图的坐标系中。移动选区只改变裁切框。已提交标注就地重绘，撤销或修改时按顺序重建。马赛克按单元求当前合成像素均值。扩展工具时修改 Tool、MarkRenderer、EditBar 和手势分发，保留 Export 作为输出入口。历史布局见 [0.1.1 工具栏实图](docs/toolbar-0.1.1.png)。
 - [TrayApp](src/Shell/TrayApp.cs) 分开管理单个截图编辑窗与多张独立浮图。图钉与普通复制共用一次 Export 和 Outputs.Copy。复制失败不建窗，建窗失败时告知已复制并保留选区。成功时浮图只接管裁切位图，编辑器随即释放冻结图和画布。每次缩放从原图绘制。
 - 浮图使用 [ShowWithoutActivation](https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.form.showwithoutactivation?view=windowsdesktop-10.0) 显示。跨屏时通过 [DpiChanged](https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.form.ondpichanged?view=windowsdesktop-10.0) 更新控件比例，保持图片物理尺寸。再次截图前释放鼠标捕获，刷新临时关闭按钮并等待[桌面合成](https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/nf-dwmapi-dwmflush)，随后冻结桌面、置前编辑窗。浮图始终可见。
 - [RegisterHotKey](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey) 为不同组合分配独立编号和 MOD_NOREPEAT，支持已有键位互换。新组合注册且设置写入成功后，才释放旧组合。禁用 F12 和 Alt+F4，不使用 Win 组合。图片使用 [Windows 剪贴板格式](https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard-formats) 中的 DIB 和额外 PNG 流。文字使用 Unicode 文本，成功交给 [SetClipboardData](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setclipboarddata) 后由系统管理内存。
@@ -96,10 +122,11 @@ flowchart LR
 
 开发使用 Windows x64、PowerShell 7 和 .NET 10 x64 SDK。验收版本为 10.0.405，发布运行时为 10.0.16。依赖见 [项目文件](src/WorKit.csproj) 与 [NuGet 锁文件](src/packages.lock.json)。仓库使用 SHA-256 对象格式，构建配置禁用只接受 40 位提交号的 Source Link 查询，不更改 Git 历史。
 
-在新 PowerShell 会话进入仓库根目录。环境脚本优先使用本地 `.work/dotnet`，将可指定的依赖缓存、临时文件放入项目内。已有图标和模型可直接构建。首次从干净源码构建需要访问 NuGet。
+在新 PowerShell 会话进入仓库根目录。环境脚本优先使用本地 `.work/dotnet`，将可指定的依赖缓存、临时文件放入项目内。首次构建需要访问 NuGet 和 GitHub。[PrepareAi.ps1](scripts/PrepareAi.ps1) 获取 llama.cpp b13494 Windows x64 CPU 发行包，验证压缩包和[文件清单](scripts/llama-b13494.sha256)，将运行库放入 `.work/llama-b13494`，不下载大模型。
 
 ```powershell
 . .\scripts\Environment.ps1
+.\scripts\PrepareAi.ps1
 dotnet build tests/WorKit.Tests.csproj -c Release
 & .\tests\bin\Release\net10.0-windows\win-x64\WorKit.Tests.exe
 dotnet build tests/Desktop/Desktop.csproj -c Release
@@ -107,7 +134,7 @@ dotnet build tests/Desktop/Desktop.csproj -c Release
 .\scripts\VerifyPackage.ps1 -Name WorKit-local
 ```
 
-本机已准备离线包源。需要离线重新构建时先执行以下命令，然后按上面的步骤为两项 build 增加 `--no-restore`，给 Package.ps1 增加 `-Offline`。本地源位于忽略目录 .work/feed，仅用于开发。
+离线构建需预先缓存推理发行包、`.work/feed` 和 `.work/NuGet.Config`。先按下列步骤还原，再为上面的两个 build 增加 `--no-restore`，给 PrepareAi.ps1 和 Package.ps1 增加 `-Offline`。
 
 ```powershell
 . .\scripts\Environment.ps1
@@ -115,15 +142,15 @@ dotnet restore tests/WorKit.Tests.csproj --configfile .work/NuGet.Config -p:NuGe
 dotnet restore tests/Desktop/Desktop.csproj --configfile .work/NuGet.Config -p:NuGetAudit=false
 ```
 
-- Package.ps1 验证两份模型的 SHA-256，再发布到新目录，复制使用说明、工具栏实图和许可证、整理 ZIP。默认名称为 `WorKit-0.2.1-win-x64`。请为后续构建换用未占用的名称。模型来源、原始文件名和哈希见第三方说明。图标源在 [Icon.ps1](scripts/Icon.ps1)，常规构建无需再生成。
-- VerifyPackage.ps1 将 ZIP 解压两次并与原发布目录逐文件核对。在其中一个副本只增加测试入口与清单，使用包内库和模型执行验证。脚本本身不禁用网络。另一份干净副本用于真实桌面验收。
-- 绑定窗口专项测试可在交互式 Windows 会话中执行 `& .\tests\bin\Release\net10.0-windows\win-x64\WorKit.Tests.exe --binding`。测试会在每块屏幕短暂显示置顶面板，检查各按钮中心是否被遮挡、绑定与替换结果及返回焦点。仅向测试窗口发送消息，使用独立 DEMO 数据和模拟快捷键注册，不读写系统剪贴板。测试期间请勿切换窗口。
-- **桌面验收会临时覆盖所有显示器、发送测试按键并替换系统剪贴板**。仅在已保存所需剪贴板内容、没有运行中的 WorKit、允许这些操作并可暂时停止键鼠输入时运行。传入 VerifyPackage 输出的全新桌面副本绝对路径，目录须在项目 .work 下。测试将子进程的 LOCALAPPDATA 定向至解压副本中的 demo-user，不读取先前的剪贴板内容。Alt+F2、Alt+1、Alt+2 若已被占用会停止测试。
+- [Package.ps1](scripts/Package.ps1) 调用 PrepareAi，校验两份 OCR 模型的 SHA-256，再发布到新目录并打包使用说明、界面图片和许可证。默认名称为 `WorKit-0.3.0-win-x64`，后续构建请改用未占用的名称。包内排除 GGUF 权重和用户数据。图标源在 [Icon.ps1](scripts/Icon.ps1)。
+- [VerifyPackage.ps1](scripts/VerifyPackage.ps1) 两次解压 ZIP 并逐文件比对。在一个副本增加测试入口和清单，使用包内库和 OCR 模型验证。脚本本身不禁用网络。
+- [真实 AI 验证](tests/AiVerification.cs) 与默认测试分开。测试入口的 `--ai-real` 参数需指定项目 `.work` 内已安装模型的隔离用户目录及全新输出目录，均使用绝对路径。查看 [DEMO 输入、结构化结果和成图](reports/verification-0.3.0/DEMO-R2/) 及 [推理记录](reports/verification-0.3.0/inference-r2.log)。
+- [安装器验证](tests/AiInstallReplay.cs) 的 `--ai-install-replay` 用本地权重模拟分段 HTTP 响应。`--ai-install-resume` 会联网向官方源请求两个文件各自最后 1 MiB。两者均需显式传入项目内 `.work/ai-verify/profile` 和 `.work` 下全新的输出目录，均使用绝对路径。日常无参数测试不需要网络或模型。
 
-```powershell
-& .\tests\Desktop\bin\Release\net10.0-windows\win-x64\Desktop.exe $desktopExe --allow-clipboard
-```
+### 桌面验收风险
 
-若仅复测新版剪贴板，可在 `--allow-clipboard` 后追加 `--clipboard-only`。该选项仍会使用真实桌面和剪贴板，并检查默认截图键。全量回归不加此选项。
+**请勿在日常工作桌面运行全屏验收。** [桌面测试](tests/Desktop) 会覆盖所有显示器、模拟键鼠并替换系统剪贴板。隔离测试用户目录无法隔离这些操作。本次 [AI 桌面验收](reports/verification-0.3.0/ai-desktop.log) 曾卡在全屏 DEMO，Esc 未能退出，用户重启了电脑。该次验收中断，离屏检查和模型推理记录均不能证明真实桌面交付流程通过。
 
-新增跨进程编辑框在两个定界符之间接收输入，核对粘贴次数、位置、全文与图片像素。测试工具查询 [Shell_NotifyIconGetRect](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shell_notifyicongetrect) 验证托盘，通过 [SendInput](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput) 触发快捷键。点击和拖动消息定向发送给测试实例，悬停测试会短暂移动系统光标并在结束时复位。每次截图前核对受控底图，仅允许已登记的测试浮图位于其上。测试比较普通复制与图钉命令的窗口数、剪贴板像素、六种标注的 PNG 和浮图画面，受控样图保存在专用解压目录中。
+修订后的测试在 AI 输入前释放所有测试底图，检查按钮启用和提交状态。底图支持 Esc、单击及独立超时，`Desktop.exe --guard-test` 用模拟信号验证这些路径，无需启动 WorKit。独立桌面仍与同一窗口站共享剪贴板，因此 [隐藏桌面测试](tests/AiDemoDesktop.cs) 只向内存回调交付图片。[原生剪贴板专项](tests/AiIsolated.cs) 必须成功创建全新的非交互窗口站才允许继续，失败时不回退到当前窗口站。
+
+绑定窗口专项测试也会短暂显示置顶面板。全屏测试使用 [Shell_NotifyIconGetRect](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shell_notifyicongetrect) 核查托盘，通过 [SendInput](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput) 触发快捷键，核对粘贴次数、内容、截图标注与浮图像素。仅在获授权、可独立恢复的专用 Windows 环境评估，执行前需验证退出和超时清理机制。

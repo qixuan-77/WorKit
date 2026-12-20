@@ -76,17 +76,17 @@ internal static partial class DesktopProbe
     }
 
     // Independent black-box coordinates for the first row on the test monitor.
-    private const int OcrX = 362, CancelX = 441, PinX = 477, CopyX = 513;
+    private const int OcrX = 362, CancelX = 441, PinX = 477, AiX = 513, CopyX = 549;
 
     private static Point ToolbarButton(Rectangle region, int x, bool twoRows = false)
     {
         var screen = Screens[0];
         int height = twoRows ? 84 : 46;
         float scale = Math.Min(GetDpiForWindow(Covers[0].Handle) / 96f,
-            Math.Min(screen.Width / 550f, screen.Height / (height + 12f)));
+            Math.Min(screen.Width / 586f, screen.Height / (height + 12f)));
         int Px(int v) => (int)Math.Round(v * scale);
         var safe = Rectangle.Inflate(screen, -Px(5), -Px(5));
-        int left = Math.Clamp(region.Right - Px(538), safe.Left, safe.Right - Px(538));
+        int left = Math.Clamp(region.Right - Px(574), safe.Left, safe.Right - Px(574));
         int top = region.Bottom + Px(9);
         if (top + Px(height) > safe.Bottom) top = region.Top - Px(9) - Px(height);
         Check(top >= safe.Top, "Test requires space above or below the selection.");
@@ -151,8 +151,13 @@ internal static partial class DesktopProbe
             "Physical key or mouse button held. Input cancelled.");
         Check(hwnd != 0 && (BelongsToApp(hwnd) || Covers.Any(f => f.Handle == hwnd))
               && GetForegroundWindow() == hwnd, "Foreground changed. Input cancelled.");
-        Check(SendInput((uint)batch.Length, batch, Marshal.SizeOf<Input>()) == batch.Length, "SendInput failed.");
-        Pause(160);
+        _sendingEscape = keys == Keys.Escape;
+        try
+        {
+            Check(!_abort && SendInput((uint)batch.Length, batch, Marshal.SizeOf<Input>()) == batch.Length, "SendInput failed.");
+            Pause(160);
+        }
+        finally { _sendingEscape = false; }
     }
 
     private static bool Available(Keys keys)
@@ -243,6 +248,7 @@ internal static partial class DesktopProbe
     [DllImport("user32", CharSet = CharSet.Unicode)] private static extern int GetWindowText(nint hwnd, StringBuilder name, int size);
     [DllImport("user32")] private static extern bool GetWindowRect(nint hwnd, out Rect rect);
     [DllImport("user32")] private static extern bool IsWindowVisible(nint hwnd);
+    [DllImport("user32")] private static extern bool IsWindowEnabled(nint hwnd);
     [DllImport("user32")] private static extern bool SetForegroundWindow(nint hwnd);
     [DllImport("user32")] private static extern nint GetForegroundWindow();
     [DllImport("user32")] private static extern uint GetWindowThreadProcessId(nint hwnd, out int pid);

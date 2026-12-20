@@ -1,0 +1,49 @@
+{
+  "kind": "flow",
+  "title": "申请审批流程",
+  "palette": "blue",
+  "direction": "TB",
+  "nodes": [
+    {
+      "id": "start",
+      "label": "提交申请",
+      "group": "",
+      "decision": false
+    },
+    {
+      "id": "decision",
+      "label": "审批通过？",
+      "group": "",
+      "decision": true
+    },
+    {
+      "id": "yes",
+      "label": "发放",
+      "group": "",
+      "decision": false
+    },
+    {
+      "id": "no",
+      "label": "退回",
+      "group": "",
+      "decision": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "decision",
+      "label": ""
+    },
+    {
+      "from": "decision",
+      "to": "yes",
+      "label": "是"
+    },
+    {
+      "from": "decision",
+      "to": "no",
+      "label": "否"
+    }
+  ]
+}

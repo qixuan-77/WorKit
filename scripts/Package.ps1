@@ -1,7 +1,7 @@
 #requires -Version 7
 param(
     [ValidatePattern('^[A-Za-z][A-Za-z0-9._-]+$')]
-    [string]$Name = 'WorKit-0.2.1-win-x64',
+    [string]$Name = 'WorKit-0.3.0-win-x64',
     [switch]$Offline
 )
 . "$PSScriptRoot\Environment.ps1"
@@ -11,6 +11,7 @@ $archive = "$destination.zip"
 if ((Test-Path -LiteralPath $destination) -or (Test-Path -LiteralPath $archive)) {
     throw 'Output already exists. Supply a new -Name to preserve previous packages.'
 }
+& "$PSScriptRoot\PrepareAi.ps1" -Offline:$Offline
 $restore = @('--locked-mode')
 if ($Offline) { $restore += @('--configfile', "$cache\NuGet.Config", '-p:NuGetAudit=false') }
 dotnet restore src/WorKit.csproj @restore
@@ -33,9 +34,20 @@ Get-ChildItem -LiteralPath $staging | Where-Object Extension -NotIn @('.lib','.p
     Copy-Item -Destination $destination -Recurse
 Copy-Item -LiteralPath LICENSE,USAGE.md,THIRD-PARTY.md -Destination $destination
 $null = New-Item -ItemType Directory -Path "$destination\docs"
-Copy-Item -LiteralPath docs/toolbar-0.1.1.png,docs/history-0.2.0.png,docs/text-0.2.0.png,
+Copy-Item -LiteralPath docs/toolbar-0.3.0.png,docs/ai-0.3.0.png,docs/prompt-0.3.0.png,docs/history-0.2.0.png,docs/text-0.2.0.png,
     docs/hotkeys-0.2.0.png,docs/preferences-0.2.0.png,docs/slots-0.2.0.png -Destination "$destination\docs"
 Copy-Item -LiteralPath licenses/Apache-2.0.txt -Destination "$destination\licenses"
+Copy-Item -Path licenses/llama*.txt -Destination "$destination\licenses"
+$manifest = Get-Content "$PSScriptRoot\llama-b13494.sha256"
+if (@(Get-ChildItem "$destination\inference" -Force -Recurse).Count -ne $manifest.Count) {
+    throw 'Unexpected runtime contents.'
+}
+foreach ($line in $manifest) {
+    $hash,$entry = $line -split '  '
+    if ((Get-FileHash -LiteralPath "$destination\inference\$entry").Hash -ne $hash) {
+        throw "Invalid AI runtime file: $entry"
+    }
+}
 
 $frameworks = (Get-Content "$destination\WorKit.runtimeconfig.json" -Raw | ConvertFrom-Json).runtimeOptions.includedFrameworks
 $runtime = ($frameworks | Where-Object name -eq 'Microsoft.NETCore.App').version
@@ -58,7 +70,8 @@ foreach ($file in 'WorKit.exe','coreclr.dll','hostfxr.dll','System.Windows.Forms
 }
 $private = Get-ChildItem -LiteralPath $destination -Recurse -Force | Where-Object {
     $_.Name -in @('WorKit.data','WorKit.hotkey','WorKit.settings.json','vault.lock','demo-user') -or
-    $_.Extension -in @('.dpapi','.clip','.thumb','.pending','.tmp','.log')
+    $_.Name -match 'WorKit\.Tests|^Desktop\.exe$' -or
+    $_.Extension -in @('.dpapi','.clip','.thumb','.pending','.tmp','.log','.part','.gguf','.safetensors','.pdb')
 }
 if ($private) { throw 'Private data or temporary files in package.' }
 [IO.Compression.ZipFile]::CreateFromDirectory($destination, $archive, [IO.Compression.CompressionLevel]::Optimal, $false)

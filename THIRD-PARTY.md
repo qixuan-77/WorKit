@@ -9,7 +9,18 @@
 | PP-OCRv4 中文检测与中英文识别模型 | 百度 PaddlePaddle / PaddleOCR 贡献者，[原模型和权重说明](https://github.com/PaddlePaddle/PaddleOCR/blob/release/2.7/doc/doc_ch/models_list.md)、[识别模型卡](https://huggingface.co/PaddlePaddle/PP-OCRv4_mobile_rec) | Apache License 2.0，见 [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt) |
 | ONNX 转换版本 | [RapidAI / RapidOCR](https://github.com/RapidAI/RapidOCR#%EF%B8%8F-license) 将百度模型转为 ONNX，并在识别模型中包含字符表。WorKit 使用其 [1.4.4 wheel](https://pypi.org/project/rapidocr-onnxruntime/1.4.4/#files) 内的两个模型 | 保留上游模型的 Apache-2.0 许可。只重命名文件，未修改模型内容，不包含 Python 包或其代码 |
 
-## 模型复核
+## 可选本地 AI
+
+基础包的 `inference` 目录使用 [ggml-org/llama.cpp b13494](https://github.com/ggml-org/llama.cpp/releases/tag/b13494) 官方 Windows CPU x64 发行版。原包 `llama-b13494-bin-win-cpu-x64.zip` 共 27,699,250 字节，SHA-256 为 `60d3182c9ef369847771545e47a28904823e3309ca5c36044f1ab503c00acf9f`。仅随附服务器、CPU 后端、视觉与必要的公共库及声明，保留上游二进制。ggml 贡献者的 MIT 许可见 [llama.cpp.txt](licenses/llama.cpp.txt)。OpenMP 许可见 `inference/LICENSE-LLVM-OpenMP`，上游 JSON、cpp-httplib、Wuffs 和哈希工具的声明见 `licenses/llama-*.txt`。
+
+[Qwen3-VL-4B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/tree/1cd86afb9a95c410a6038ab3b40d8b578c892266) 由 Qwen 团队以 [Apache 2.0](licenses/Apache-2.0.txt) 提供。权重由用户在设置中主动从固定版本下载，未随基础包分发，内容不做修改。
+
+| 文件 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| Qwen3VL-4B-Instruct-Q4_K_M.gguf | 2,497,281,664 | 66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a |
+| mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf | 453,974,304 | 30ba2c7dd3127a4561b6cba9d13d0f711c91bdb38742e2f56d73c8cb596bd06d |
+
+## OCR 模型复核
 
 从 rapidocr_onnxruntime-1.4.4-py3-none-any.whl 的 rapidocr_onnxruntime/models 目录提取。SHA-256 如下。
 

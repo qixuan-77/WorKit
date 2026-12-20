@@ -1,0 +1,2 @@
+DEMO real CPU text request, cold 24724ms, runner 47 MiB
+Production idle 120085ms, loaded=False, runner 46 MiB

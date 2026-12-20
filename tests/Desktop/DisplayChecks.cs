@@ -5,8 +5,48 @@ internal static partial class DesktopProbe
     private static Color BaseColor(int index) =>
         Color.FromArgb(30 + 73 * index % 180, 45 + 47 * index % 180, 218 - 67 * index % 180);
 
-    private static void CoverDisplays()
+    private static volatile bool _abort, _sendingEscape;
+    private static CancellationTokenSource? _guard;
+    private static Thread? _watchdog;
+
+    private static void ReleaseCovers()
     {
+        foreach (var form in Covers) form.Dispose();
+        Covers.Clear();
+        _guard?.Cancel();
+        _watchdog?.Join();
+        _watchdog = null;
+        _guard?.Dispose();
+        _guard = null;
+    }
+
+    // Do not depend on the test UI pumping messages to enforce the deadline.
+    // Kill only this probe if its UI cannot unwind after a stop request.
+    private static void GuardCovers(CancellationToken stop, int seconds, Func<bool> escape,
+        Action abort, Action emergencyExit)
+    {
+        long deadline = Environment.TickCount64 + seconds * 1000L;
+        while (!stop.IsCancellationRequested)
+        {
+            if (_abort || Environment.TickCount64 >= deadline || escape())
+            {
+                abort();
+                if (!stop.WaitHandle.WaitOne(1500)) emergencyExit();
+                return;
+            }
+            if (stop.WaitHandle.WaitOne(20)) return;
+        }
+    }
+
+    private static void CoverDisplays(int seconds = 240)
+    {
+        Check(_guard == null && Covers.Count == 0, "Previous test backdrop still present.");
+        var guard = _guard = new CancellationTokenSource();
+        var stop = guard.Token;
+        _watchdog = new Thread(() => GuardCovers(stop, seconds,
+            () => !_sendingEscape && GetAsyncKeyState((int)Keys.Escape) < 0,
+            () => _abort = true, () => Environment.Exit(3))) { IsBackground = true };
+        _watchdog.Start();
         for (int i = 0; i < Screens.Length; ++i)
         {
             var r = Screens[i];
@@ -15,12 +55,16 @@ internal static partial class DesktopProbe
                 Text = "WorKit desktop test background",
                 StartPosition = FormStartPosition.Manual, AutoScaleMode = AutoScaleMode.None,
                 FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false,
-                TopMost = true, BackColor = BaseColor(i), Bounds = r
+                TopMost = true, KeyPreview = true, BackColor = BaseColor(i), Bounds = r
             };
+            form.KeyDown += (_, e) => { if (!_sendingEscape && e.KeyCode == Keys.Escape) _abort = true; };
+            form.MouseDown += (_, _) => _abort = true;
+            form.FormClosing += (_, _) => _abort = true;
             form.Paint += (_, e) =>
             {
                 e.Graphics.FillRectangle(Brushes.Gold, form.ClientSize.Width / 2, 0, 7, form.ClientSize.Height);
                 e.Graphics.FillRectangle(Brushes.White, 0, form.ClientSize.Height / 2, form.ClientSize.Width, 5);
+                e.Graphics.DrawString("WorKit DEMO    单击底图或按 Esc 停止测试", form.Font, Brushes.White, 12, 12);
             };
             Covers.Add(form);
             form.Show();
@@ -108,6 +152,9 @@ internal static partial class DesktopProbe
         var pins = Pins();
         var index = IndexHash();
         uint before = GetClipboardSequenceNumber();
+        Click(target, ToolbarButton(r, AiX, twoRows: true));
+        Check(Find(Capture) == target && before == GetClipboardSequenceNumber() && Pins().SetEquals(pins),
+            "AI without an installed model should leave the capture unchanged.");
         Click(target, ToolbarButton(r, CopyX, twoRows: true));
         Wait(() => Find(Capture) == 0 && GetClipboardSequenceNumber() != before,
             "Copy button did not copy and close.");

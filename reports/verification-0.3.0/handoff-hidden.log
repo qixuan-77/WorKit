@@ -1,0 +1,9 @@
+PASS new hidden Windows desktop confirmed. No SwitchDesktop or system input.
+SKIP packaged startup: another instance already present.
+Starting DEMO enabled=True, conflict=False
+Prompt shown
+Submitted
+Prompt handle destroyed
+System.Exception: Submission not accepted
+   at WorKit.AiIsolated.Worker(String name)
+

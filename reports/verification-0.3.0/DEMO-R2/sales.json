@@ -1,0 +1,23 @@
+{
+  "kind": "column",
+  "title": "各区销售额",
+  "palette": "teal",
+  "source": "table",
+  "unit": "万元",
+  "categories": [
+    "华东",
+    "华南",
+    "华北"
+  ],
+  "series": [
+    {
+      "name": "销售额（万元）",
+      "values": [
+        12,
+        25,
+        18
+      ]
+    }
+  ],
+  "highlight": ""
+}

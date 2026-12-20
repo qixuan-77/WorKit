@@ -12,6 +12,9 @@ internal sealed partial class CaptureForm : Form
     private readonly CanvasModel canvas;
     private readonly EditBar bar = new();
     private readonly Action<Bitmap, Rectangle> showPin;
+    private readonly Action<Bitmap, Rectangle> startAi;
+    private readonly Func<AiStatus> aiStatus;
+    private readonly System.Windows.Forms.Timer availability = new() { Interval = 600 };
     private readonly List<Point> path = [];
     private Display current;
     private Mode mode;
@@ -22,9 +25,12 @@ internal sealed partial class CaptureForm : Form
     private bool hidden;
     private bool BarVisible => !hidden && HasSelection && mode == Mode.Idle && ocrPanel == null;
 
-    public CaptureForm(Action<Bitmap, Rectangle> showPin)
+    public CaptureForm(Action<Bitmap, Rectangle> showPin, Action<Bitmap, Rectangle> startAi, Func<AiStatus> aiStatus)
     {
         this.showPin = showPin;
+        this.startAi = startAi;
+        this.aiStatus = aiStatus;
+        availability.Tick += (_, _) => RefreshAi();
         Text = "WorKit · 截图";
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
@@ -50,6 +56,16 @@ internal sealed partial class CaptureForm : Form
         BringToFront();
         Activate();
         SetForegroundWindow(Handle);
+        RefreshAi();
+        availability.Start();
+    }
+
+    private void RefreshAi()
+    {
+        var status = aiStatus();
+        if (!bar.SetAi(status.Available, status.Message) || !BarVisible) return;
+        Cursor = CursorAt(mouse);
+        Invalidate();
     }
 
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(nint window);
@@ -70,6 +86,7 @@ internal sealed partial class CaptureForm : Form
         if (disposing)
         {
             recognition?.Cancel();
+            availability.Dispose();
             canvas?.Dispose();
             frozen?.Dispose();
             editorFont?.Dispose();
@@ -97,7 +114,8 @@ internal sealed partial class CaptureForm : Form
 
     private Cursor CursorAt(Point p)
     {
-        if (BarVisible && bar.Bounds.Contains(p)) return Cursors.Hand;
+        if (BarVisible && bar.Bounds.Contains(p))
+            return bar.Hit(p) == EditBar.Ai && !bar.AiEnabled ? Cursors.Default : Cursors.Hand;
         if (mode == Mode.Move) return Cursors.SizeAll;
         if (mode == Mode.Idle || mode == Mode.Resize)
         {
@@ -227,7 +245,8 @@ internal sealed partial class CaptureForm : Form
         else if (BarVisible && bar.Track(mouse))
         {
             int pad = (int)Math.Ceiling(current.Scale * 44);
-            Invalidate(Rectangle.Inflate(bar.Bounds, pad * 4, pad));
+            Invalidate(new Rectangle(current.Area.Left, bar.Bounds.Top - pad,
+                current.Area.Width, bar.Bounds.Height + 2 * pad));
         }
     }
 
@@ -276,6 +295,10 @@ internal sealed partial class CaptureForm : Form
             case EditBar.Redo: canvas.Redo(); break;
             case EditBar.Ocr: Recognize(); return;
             case EditBar.Cancel: Close(); return;
+            case EditBar.Ai:
+                RefreshAi();
+                if (bar.AiEnabled) OpenAi();
+                return;
             case EditBar.Save or EditBar.Pin or EditBar.Done: Finish(id); return;
             default: Choose(id); return;
         }

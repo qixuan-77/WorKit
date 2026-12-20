@@ -1,0 +1,5 @@
+DEMO offline HTTP replay with verified GGUF files. No external requests.
+PASS cancelled and resumed at 29622272 bytes, 354 ranges, progress 0..100.
+PASS Qwen3VL-4B-Instruct-Q4_K_M.gguf 2497281664 bytes SHA-256 66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a
+PASS mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf 453974304 bytes SHA-256 30ba2c7dd3127a4561b6cba9d13d0f711c91bdb38742e2f56d73c8cb596bd06d
+PASS reinstall reused both verified files without a request.

@@ -1,0 +1,4 @@
+DEMO verified local prefix of each model file, requesting two final ranges only.
+Progress 0%
+Progress 84%
+Resume failed: HttpRequestException, SocketException

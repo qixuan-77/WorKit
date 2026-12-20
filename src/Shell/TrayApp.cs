@@ -19,6 +19,8 @@ internal sealed class TrayApp : ApplicationContext
     private readonly PasteService? _paste;
     private readonly System.Windows.Forms.Timer _delay = new() { Interval = 110 };
     private readonly HashSet<PinForm> _pins = [];
+    private readonly HashSet<AiPrompt> _prompts = [];
+    private readonly AiService? _ai;
     private CaptureForm? _capture;
     private ShortcutForm? _settings;
     private HistoryPanel? _panel;
@@ -47,8 +49,9 @@ internal sealed class TrayApp : ApplicationContext
         string? local = Environment.GetEnvironmentVariable("LOCALAPPDATA");
         if (!IsLocal(local))
             local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        _controller = new ClipboardController(IsLocal(local) ? Path.Combine(local!, "WorKit") : null, AppContext.BaseDirectory,
-            _registration, Notify);
+        string? root = IsLocal(local) ? Path.Combine(local!, "WorKit") : null;
+        _controller = new ClipboardController(root, AppContext.BaseDirectory, _registration, Notify);
+        _ai = new AiService(root);
         _monitor = new ClipboardMonitor(_controller.Store.Add, Notify, _controller.Settings.Recording);
         _paste = new PasteService(_monitor, Notify) { PasteHotkeyTaken = () => _registration.HasPasteKey };
         _controller.Updated += UpdateLabels;
@@ -192,7 +195,7 @@ internal sealed class TrayApp : ApplicationContext
             // Keep the pictures in the desktop snapshot, but remove transient
             // hover controls and release any mouse capture before freezing.
             if (_pins.Count != 0) PinForm.PrepareForCapture(_pins);
-            _capture = new CaptureForm(ShowPin);
+            _capture = new CaptureForm(ShowPin, StartAi, () => _ai!.Status);
             _capture.FormClosed += (_, _) =>
             {
                 _capture = null;
@@ -210,6 +213,26 @@ internal sealed class TrayApp : ApplicationContext
         }
     }
 
+    private void StartAi(Bitmap image, Rectangle bounds)
+    {
+        if (_exiting) throw new InvalidOperationException();
+        var prompt = new AiPrompt(image, bounds, (picture, instruction, token, progress) =>
+                ChartGenerator.GenerateAsync(_ai!, picture, instruction, token, progress),
+            () => _controller!.Settings.AiPin, ShowPin, notify: Notify);
+        try
+        {
+            _prompts.Add(prompt);
+            prompt.FormClosed += (_, _) => _prompts.Remove(prompt);
+            prompt.Show();
+        }
+        catch
+        {
+            _prompts.Remove(prompt);
+            prompt.Dispose();
+            throw;
+        }
+    }
+
     private void ShowPin(Bitmap image, Rectangle bounds)
     {
         if (_exiting) throw new InvalidOperationException();
@@ -219,6 +242,8 @@ internal sealed class TrayApp : ApplicationContext
             _pins.Add(pin);
             pin.FormClosed += PinClosed;
             pin.ShowPicture(image, bounds);
+            // Another screenshot may have started while inference was running.
+            _capture?.BringToFront();
         }
         catch
         {
@@ -251,7 +276,7 @@ internal sealed class TrayApp : ApplicationContext
             return;
         }
         _panel?.Close();
-        _settings = new ShortcutForm(_controller!);
+        _settings = new ShortcutForm(_controller!, _ai);
         _settings.FormClosed += (_, _) => _settings = null;
         _settings.Show();
         _settings?.Activate();
@@ -269,6 +294,8 @@ internal sealed class TrayApp : ApplicationContext
         _panel?.Close();
         _capture?.Close();
         _settings?.Close();
+        foreach (var prompt in _prompts.ToArray()) prompt.Close();
+        _ai?.Dispose();
         foreach (var pin in _pins.ToArray()) pin.Close();
         _controller?.Dispose();
     }

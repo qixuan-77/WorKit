@@ -1,4 +1,6 @@
 .work/
+*.gguf
+*.gguf.part
 artifacts/
 bin/
 obj/
