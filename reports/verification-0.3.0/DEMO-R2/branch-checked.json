@@ -1,0 +1,48 @@
+{
+  "Horizontal": false,
+  "Nodes": [
+    {
+      "Id": "start",
+      "Label": "提交申请",
+      "Group": "",
+      "Decision": false
+    },
+    {
+      "Id": "decision",
+      "Label": "审批通过？",
+      "Group": "",
+      "Decision": true
+    },
+    {
+      "Id": "yes",
+      "Label": "发放",
+      "Group": "",
+      "Decision": false
+    },
+    {
+      "Id": "no",
+      "Label": "退回",
+      "Group": "",
+      "Decision": false
+    }
+  ],
+  "Edges": [
+    {
+      "From": "start",
+      "To": "decision",
+      "Label": ""
+    },
+    {
+      "From": "decision",
+      "To": "yes",
+      "Label": "是"
+    },
+    {
+      "From": "decision",
+      "To": "no",
+      "Label": "否"
+    }
+  ],
+  "Title": "申请审批流程",
+  "Palette": "blue"
+}

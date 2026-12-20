@@ -1,0 +1,86 @@
+  WorKit -> D:\codex_workspace\WorKit\src\bin\Release\net10.0-windows\win-x64\WorKit.dll
+  WorKit.Tests -> D:\codex_workspace\WorKit\tests\bin\Release\net10.0-windows\win-x64\WorKit.Tests.dll
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:04.66
+  Desktop -> D:\codex_workspace\WorKit\tests\Desktop\bin\Release\net10.0-windows\win-x64\Desktop.dll
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:00.59
+Verified llama.cpp CPU b13494 in D:\codex_workspace\WorKit\.work\llama-b13494.
+  正在确定要还原的项目…
+  已还原 D:\codex_workspace\WorKit\src\WorKit.csproj (用时 162 毫秒)。
+  WorKit -> D:\codex_workspace\WorKit\src\bin\Release\net10.0-windows\win-x64\WorKit.dll
+  WorKit -> D:\codex_workspace\WorKit\.work\publish-a2fe2071e9b94306a848cf3a535ee043\
+
+Algorithm : SHA256
+Hash      : 1B0751BED1D0F31A4AE83C8E56521B03DE55BA85ACEF9509D1C2318C2A39C7EB
+Path      : D:\codex_workspace\WorKit\artifacts\WorKit-0.3.0-win-x64.zip
+
+WorKit-0.3.0-win-x64.zip SHA-256 1B0751BED1D0F31A4AE83C8E56521B03DE55BA85ACEF9509D1C2318C2A39C7EB
+ZIP bytes 89657319
+desktop extraction verified all 277 files.
+offline extraction verified all 277 files.
+PASS ShellTests.Run
+PASS HistoryTests.Run
+PASS ClipboardIoTests.Run
+PASS LayoutTests.Run
+DEMO 200 rows, 196 scroll/render steps in 384 ms.
+DEMO 150 off-screen panel lifetimes, GDI objects 48 -> 50.
+DEMO interface renders: D:\codex_workspace\WorKit\.work\verify-ai-030\offline\demo-d6ca236ac3554b7e97b79965123a1b7f
+PASS InterfaceTests.Run
+PASS EditingTests.Run
+PASS Program.ScreenLayout
+PASS Program.Output
+PASS Program.Toolbar
+PASS Program.CopySelection
+PASS PinGeometryTests.Run
+OCR fixtures: D:\codex_workspace\WorKit\.work\verify-ai-030\offline\fixtures\20261219-100432-7413356
+OCR mixed (430x174, 339 ms)
+  原文「软件测试，Windows 2026\n编号 583729\nHello World! 中文识别。」
+  识别「软件测试，Windows 2026\n编号 583729\nHello World！ 中文识别。」
+  存在差异，以上保留原始标点、空格和换行
+OCR mosaic (430x174, 285 ms)
+  原文「软件测试，Windows 2026\nHello World! 中文识别。」
+  识别「软件测试，Windows 2026\nHello World！ 中文识别。」
+  存在差异，以上保留原始标点、空格和换行
+OCR blank (230x68, 82 ms)
+  原文「」
+  识别「」
+  逐字一致
+OCR dark (326x188, 273 ms)
+  原文「Project report 2048\n中文连续文字\n工具 Office 365 示例\nFile2026」
+  识别「Project report 2048\n中文连续文字\n工具 Office 365 示例\nFile2026」
+  逐字一致
+OCR gradient (380x76, 206 ms)
+  原文「ScreenTest2026中文识别」
+  识别「ScreenTest2026中文识别」
+  逐字一致
+PASS OcrTests.Run
+Loaded locally: WorKit.dll
+Loaded locally: coreclr.dll
+Loaded locally: onnxruntime.dll
+Loaded locally: Microsoft.ML.OnnxRuntime.dll
+System dependency: C:\WINDOWS\SYSTEM32\MSVCP140.dll 14.50.35719.0
+System dependency: C:\WINDOWS\SYSTEM32\VCRUNTIME140.dll 14.50.35719.0
+System dependency: C:\WINDOWS\SYSTEM32\MSVCP140_1.dll 14.50.35719.0
+System dependency: C:\WINDOWS\SYSTEM32\VCRUNTIME140_1.dll 14.50.35719.0
+PASS Program.RuntimePaths
+DEMO synthetic GGUF + test double: cold startup, serialization, cancellation, idle, corruption, exit
+PASS AiServiceTests.Run
+DEMO model store: HTTP error, cancel, resume, retry, SHA-256, update and delete
+DEMO AI settings: D:\codex_workspace\WorKit\.work\verify-ai-030\offline\demo-settings-8a9f083de0fd4c03bf5d5094840dcaf6\ai-settings.png
+PASS AiSettingsTests.Run
+DEMO AI capture controls and simulated delivery: D:\codex_workspace\WorKit\.work\verify-ai-030\offline\ai-capture-DEMO-d6fa40b015754897b726a167f4e29c30
+PASS AiCaptureTests.Run
+PASS ChartTests.Run
+PASS ChartEvidenceTests.Run
+PASS DiagramEvidenceTests.Run
+
+Desktop test copy: D:\codex_workspace\WorKit\.work\verify-ai-030\desktop\WorKit.exe

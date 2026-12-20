@@ -1,0 +1,2 @@
+Create a grouped column chart comparing F1 and AUC.
+Model=Alpha,Beta,Gamma | F1=82,91,85 | AUC=89,95,90 | unit=%

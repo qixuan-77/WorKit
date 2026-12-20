@@ -1,0 +1,23 @@
+{
+  "kind": "pie",
+  "title": "运动报名统计",
+  "palette": "teal",
+  "source": "text",
+  "unit": "人",
+  "categories": [
+    "游泳",
+    "跑步",
+    "篮球"
+  ],
+  "series": [
+    {
+      "name": "报名人数",
+      "values": [
+        20,
+        30,
+        50
+      ]
+    }
+  ],
+  "highlight": ""
+}

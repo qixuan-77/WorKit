@@ -1,0 +1,23 @@
+{
+  "Kind": "column",
+  "Categories": [
+    "苹果",
+    "梨",
+    "橙子"
+  ],
+  "Series": [
+    {
+      "Name": "销量 (件)",
+      "Values": [
+        9,
+        16,
+        12
+      ]
+    }
+  ],
+  "Unit": "件",
+  "Estimated": false,
+  "Highlight": "",
+  "Title": "水果销量",
+  "Palette": "teal"
+}

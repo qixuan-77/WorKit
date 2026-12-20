@@ -1,0 +1,8 @@
+DEMO verified local prefix of each model file, requesting two final ranges only.
+Progress 0%
+Progress 84%
+Official source returned HTTP 206, range 2496233088..2497281663
+Progress 99%
+Official source returned HTTP 206, range 452925728..453974303
+Progress 100%
+PASS model and vision encoder resumed, both SHA-256 checks matched.

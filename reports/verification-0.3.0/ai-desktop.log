@@ -1,0 +1,2 @@
+Virtual screen {X=0,Y=0,Width=2560,Height=3200}, monitors {X=0,Y=0,Width=2560,Height=1600} {X=0,Y=1600,Width=2560,Height=1600}
+T01 PASS pid 5140, notification icon id 1 found by shell.

@@ -1,0 +1,16 @@
+  WorKit -> D:\codex_workspace\WorKit\src\bin\Release\net10.0-windows\win-x64\WorKit.dll
+  WorKit.Tests -> D:\codex_workspace\WorKit\tests\bin\Release\net10.0-windows\win-x64\WorKit.Tests.dll
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:02.56
+  Desktop -> D:\codex_workspace\WorKit\tests\Desktop\bin\Release\net10.0-windows\win-x64\Desktop.dll
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:02.49
+PASS simulated escape, timeout, unresponsive UI, close, failure and delivery states.

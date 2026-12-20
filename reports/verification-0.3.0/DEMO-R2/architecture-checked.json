@@ -1,0 +1,48 @@
+{
+  "Horizontal": false,
+  "Nodes": [
+    {
+      "Id": "module1",
+      "Label": "网页",
+      "Group": "界面层",
+      "Decision": false
+    },
+    {
+      "Id": "module2",
+      "Label": "手机",
+      "Group": "界面层",
+      "Decision": false
+    },
+    {
+      "Id": "module3",
+      "Label": "接口",
+      "Group": "服务层",
+      "Decision": false
+    },
+    {
+      "Id": "module4",
+      "Label": "数据库",
+      "Group": "数据层",
+      "Decision": false
+    }
+  ],
+  "Edges": [
+    {
+      "From": "module1",
+      "To": "module3",
+      "Label": ""
+    },
+    {
+      "From": "module2",
+      "To": "module3",
+      "Label": ""
+    },
+    {
+      "From": "module3",
+      "To": "module4",
+      "Label": ""
+    }
+  ],
+  "Title": "架构图",
+  "Palette": "blue"
+}

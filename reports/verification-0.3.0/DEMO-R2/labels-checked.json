@@ -1,0 +1,23 @@
+{
+  "Kind": "bar",
+  "Categories": [
+    "A",
+    "B",
+    "C"
+  ],
+  "Series": [
+    {
+      "Name": "销量",
+      "Values": [
+        18,
+        29,
+        13
+      ]
+    }
+  ],
+  "Unit": "件",
+  "Estimated": false,
+  "Highlight": "",
+  "Title": "销量 (件)",
+  "Palette": "blue"
+}

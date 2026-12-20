@@ -6,14 +6,14 @@ namespace WorKit;
 // drawn on a 24-unit grid so its geometry and hit target share the same scale.
 internal sealed class EditBar
 {
-    public const int Undo = 7, Redo = 8, Ocr = 9, Save = 10, Cancel = 11, Pin = 12, Done = 13;
+    public const int Undo = 7, Redo = 8, Ocr = 9, Save = 10, Cancel = 11, Pin = 12, Ai = 13, Done = 14;
     private const int ButtonWidth = 36, GroupGap = 7;
     private const int BarWidth = 6 + (Done + 1) * ButtonWidth + 3 * GroupGap + 7;
     private static readonly string[] Tips =
     [
         "移动 / 裁剪  V", "画笔  P", "矩形  R", "椭圆  E", "箭头  A", "文字  T", "马赛克  M",
         "撤销  Ctrl+Z", "重做  Ctrl+Y", "识别文字  Ctrl+O", "另存为 PNG  Ctrl+S",
-        "取消 Esc", "浮窗并复制", "复制图片 Ctrl+C"
+        "取消 Esc", "浮窗并复制", "AI 生图", "复制图片 Ctrl+C"
     ];
     private static readonly Color[] Colors =
     [
@@ -32,7 +32,18 @@ internal sealed class EditBar
     public Tool Tool { get; private set; }
     public Rectangle Bounds { get; private set; }
     public int Hover { get; private set; } = -1;
-    public string Hint => items.FirstOrDefault(i => i.Id == Hover).Tip ?? "";
+    private const string InstallHint = "请先在设置中下载 AI 模型";
+    private string? aiHint = InstallHint;
+    public bool AiEnabled => aiHint == null;
+    public string Hint => Hover == Ai && aiHint != null ? aiHint : items.FirstOrDefault(i => i.Id == Hover).Tip ?? "";
+
+    public bool SetAi(bool available, string message)
+    {
+        string? next = available ? null : string.IsNullOrWhiteSpace(message) ? InstallHint : message;
+        if (aiHint == next) return false;
+        aiHint = next;
+        return true;
+    }
     private int Px(int pixels) => (int)Math.Round(pixels * scale);
     private int Parameter => Tool switch { Tool.Text => font, Tool.Mosaic => block, _ => width };
     private int[] Values => Tool switch { Tool.Text => Fonts, Tool.Mosaic => Blocks, _ => Widths };
@@ -120,7 +131,7 @@ internal sealed class EditBar
         {
             g.DrawLine(hair, Bounds.Left + Px(12), Bounds.Y + Px(44), Bounds.Right - Px(12), Bounds.Y + Px(44));
             Label(Tool == Tool.Text ? "字号" : Tool == Tool.Mosaic ? "色块大小" : "线宽",
-                new Rectangle(Bounds.X + Px(266), Bounds.Y + Px(46), Px(83), Px(32)), Ink);
+                new Rectangle(Bounds.X + Px(284), Bounds.Y + Px(46), Px(83), Px(32)), Ink);
             if (Tool == Tool.Mosaic)
                 Label("拖动框选需要遮挡的区域", new Rectangle(Bounds.X, Bounds.Y + Px(46), Px(226), Px(32)), Ink);
         }
@@ -129,7 +140,8 @@ internal sealed class EditBar
             if (id is Undo or Ocr or Cancel)
                 g.DrawLine(hair, r.Left - Px(4), r.Top + Px(7), r.Left - Px(4), r.Bottom - Px(7));
             bool active = id == (int)Tool || id == Parameter + 30;
-            bool disabled = (id == Undo && !canvas.CanUndo) || (id == Redo && !canvas.CanRedo);
+            bool disabled = (id == Undo && !canvas.CanUndo) || (id == Redo && !canvas.CanRedo) ||
+                (id == Ai && !AiEnabled);
             bool over = Hover == id && !disabled;
             if (id == Done || active || over)
                 Round(g, id == Done ? (over ? Color.Teal : Accent) : active ? Mint : Color.FromArgb(236,243,246),
@@ -199,6 +211,10 @@ internal sealed class EditBar
                 Line(new(-5,-9),new(5,-9));
                 Line(new(-4,-9),new(-4,-2),new(-7,1),new(-7,3),new(7,3),new(7,1),new(4,-2),new(4,-9));
                 Line(new(0,3),new(0,10)); break;
+            case Ai:
+                Line(new(-10,7),new(-5,-7),new(-4,-7),new(1,7));
+                Line(new(-8,2),new(-1,2));
+                Line(new(5,-7),new(9,-7)); Line(new(7,-7),new(7,7)); Line(new(5,7),new(9,7)); break;
             case Done:
                 Line(new(-6,3),new(-9,3),new(-9,-9),new(3,-9),new(3,-6));
                 g.DrawRoundedRectangle(p, new Rectangle(-4,-4,13,13), new Size(2,2)); break;

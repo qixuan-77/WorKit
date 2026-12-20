@@ -104,6 +104,11 @@ internal static class ClipboardNative
         // Preserve original bytes in the PNG format; provide opaque RGB for
         // older receivers which do not understand PNG or alpha masks.
         using var source = content.DecodeImage();
+        return EncodeDib(source);
+    }
+
+    private static byte[] EncodeDib(Bitmap source)
+    {
         using var rgb = new Bitmap(source.Width, source.Height, PixelFormat.Format24bppRgb);
         using (var graphics = Graphics.FromImage(rgb))
         {
@@ -114,6 +119,47 @@ internal static class ClipboardNative
         rgb.Save(bmp, ImageFormat.Bmp);
         return bmp.GetBuffer().AsSpan(14, checked((int)bmp.Length - 14)).ToArray();
     }
+
+    // Results are new copies, unlike history replay. The prompt's HWND owns
+    // them, so the ordinary monitor records one item if recording is enabled.
+    // Stage both formats off the UI thread before touching the clipboard.
+    internal static async Task<bool> CopyImageAsync(Bitmap image, nint owner, uint expected, CancellationToken token)
+    {
+        if (owner == 0) throw new ExternalException();
+        if (!IsCurrent(expected, GetClipboardSequenceNumber())) return false;
+        var format = ClipboardFormats.Register().Png;
+        using var png = await Task.Run(() =>
+        {
+            using var stream = new MemoryStream();
+            image.Save(stream, ImageFormat.Png);
+            return new Block(stream.ToArray());
+        }, token);
+        using var dib = await Task.Run(() => new Block(EncodeDib(image)), token);
+        for (int i = 0; ; i++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (OpenClipboard(owner)) break;
+            if (i == 9) throw new ExternalException();
+            await Task.Delay(40, token);
+        }
+        try
+        {
+            // Recheck under exclusive ownership. No yields between this
+            // comparison and the single publication of the result.
+            token.ThrowIfCancellationRequested();
+            if (!IsCurrent(expected, GetClipboardSequenceNumber())) return false;
+            if (!EmptyClipboard()) throw new ExternalException();
+            dib.Submit(ClipboardFormats.Dib);
+            // DIB is sufficient even if Windows cannot accept another format.
+            if (format != 0)
+                try { png.Submit(format); }
+                catch (ExternalException) { }
+            return true;
+        }
+        finally { CloseClipboard(); }
+    }
+
+    internal static bool IsCurrent(uint expected, uint actual) => expected != 0 && actual == expected;
 
     private sealed class Block : IDisposable
     {

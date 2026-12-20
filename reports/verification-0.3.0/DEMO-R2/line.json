@@ -1,0 +1,23 @@
+{
+  "kind": "column",
+  "title": "销量 (件)",
+  "palette": "blue",
+  "source": "scale",
+  "unit": "件",
+  "categories": [
+    "A",
+    "B",
+    "C"
+  ],
+  "series": [
+    {
+      "name": "销量",
+      "values": [
+        15,
+        35,
+        20
+      ]
+    }
+  ],
+  "highlight": ""
+}

@@ -1,0 +1,52 @@
+PASS new hidden Windows desktop confirmed. No SwitchDesktop or system input.
+SKIP packaged startup: another instance already present.
+Starting DEMO enabled=True, conflict=False
+Prompt shown
+Submitted
+In-memory delivery, changed=False
+Opening PinForm
+Prompt closed
+Prompt handle destroyed
+Generation finished
+Verified counts and bounds
+PASS real form, WM_SETTEXT, CPU model, memory clipboard pixels, conflict=False, pins=1, dpi=168, 19525ms
+Starting DEMO enabled=True, conflict=True
+Prompt shown
+Submitted
+In-memory delivery, changed=True
+Opening PinForm
+Generation finished
+Recovering manually
+In-memory delivery, changed=False
+Recovery click returned
+Prompt closed
+Prompt handle destroyed
+Verified counts and bounds
+PASS real form, WM_SETTEXT, CPU model, memory clipboard pixels, conflict=True, pins=1, dpi=168, 11494ms
+Starting DEMO enabled=False, conflict=False
+Prompt shown
+Submitted
+In-memory delivery, changed=False
+Prompt closed
+Prompt handle destroyed
+Generation finished
+Verified counts and bounds
+PASS real form, WM_SETTEXT, CPU model, memory clipboard pixels, conflict=False, pins=0, dpi=168, 11466ms
+Starting DEMO enabled=False, conflict=True
+Prompt shown
+Submitted
+In-memory delivery, changed=True
+Generation finished
+Recovering manually
+In-memory delivery, changed=False
+Recovery click returned
+Prompt closed
+Prompt handle destroyed
+Verified counts and bounds
+PASS real form, WM_SETTEXT, CPU model, memory clipboard pixels, conflict=True, pins=0, dpi=168, 11457ms
+
+Unhandled exception. System.InvalidOperationException: Process was not started by this object, so requested information cannot be determined.
+   at System.Diagnostics.Process.EnsureState(State state)
+   at System.Diagnostics.Process.get_ExitCode()
+   at WorKit.AiIsolated.RunDesktop(String profile, String fixtures)
+   at WorKit.Program.Main(String[] args)

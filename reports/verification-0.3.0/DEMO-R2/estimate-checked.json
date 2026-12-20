@@ -1,0 +1,23 @@
+{
+  "Kind": "column",
+  "Categories": [
+    "A",
+    "B",
+    "C"
+  ],
+  "Series": [
+    {
+      "Name": "销量",
+      "Values": [
+        10,
+        30,
+        20
+      ]
+    }
+  ],
+  "Unit": "件",
+  "Estimated": true,
+  "Highlight": "",
+  "Title": "销量（件）",
+  "Palette": "blue"
+}

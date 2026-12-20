@@ -103,6 +103,27 @@ internal sealed partial class CaptureForm
         Invalidate();
     }
 
+    private void OpenAi()
+    {
+        // Hand off only the opaque cropped composite. Closing this form releases
+        // the frozen desktop, undo history and the shell's capture shortcut guard.
+        Bitmap? image = null;
+        try
+        {
+            image = canvas.Export(selection);
+            startAi(image, new Rectangle(PointToScreen(selection.Location), selection.Size));
+            image = null;
+        }
+        catch (Exception)
+        {
+            image?.Dispose();
+            MessageBox.Show(this, "无法打开 AI 生图，请检查选区和可用内存后重试。",
+                "WorKit · 截图已保留", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        Close();
+    }
+
     private void Finish(int command)
     {
         void Warn(string error)

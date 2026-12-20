@@ -1,0 +1,446 @@
+DEMO Qwen3-VL-4B-Instruct Q4_K_M + Q8_0 · 1cd86af, 2951255968 bytes, Microsoft Windows NT 10.0.26300.0, logical CPUs=32
+Before 32 MiB, verification 2764 ms, now 39 MiB, loaded=False: 已安装 · 可用（本地离线推理）
+DEMO sales 640x360 弄成柱状图 EXPECT 销售额（万元） 华东=12，华南=25，华北=18
+  +24ms 等待本地模型…
+  +25ms 正在加载模型…
+  +22749ms 正在本地推理…
+  response 36907 ms {
+  "kind": "column",
+  "title": "各区销售额",
+  "palette": "teal",
+  "source": "table",
+  "unit": "万元",
+  "categories": [
+    "华东",
+    "华南",
+    "华北"
+  ],
+  "series": [
+    {
+      "name": "销售额（万元）",
+      "values": [
+        12,
+        25,
+        18
+      ]
+    }
+  ],
+  "highlight": ""
+}
+  rendered 1000x712 in 37459 ms
+  PASS sales
+  process 5732 WS 4493 MiB peak 5063 MiB, runner 93 MiB
+DEMO grouped 640x360 Create a grouped column chart comparing F1 and AUC. EXPECT Model=Alpha,Beta,Gamma | F1=82,91,85 | AUC=89,95,90 | unit=%
+  +0ms 等待本地模型…
+  +0ms 正在本地推理…
+  response 16414 ms {
+  "kind": "grouped",
+  "title": "Model scores (%)",
+  "palette": "teal",
+  "source": "table",
+  "unit": "%",
+  "categories": [
+    "Alpha",
+    "Beta",
+    "Gamma"
+  ],
+  "series": [
+    {
+      "name": "F1",
+      "values": [
+        82,
+        91,
+        85
+      ]
+    },
+    {
+      "name": "AUC",
+      "values": [
+        89,
+        95,
+        90
+      ]
+    }
+  ],
+  "highlight": ""
+}
+  rendered 1000x712 in 16880 ms
+  PASS grouped
+  process 5732 WS 4497 MiB peak 5063 MiB, runner 108 MiB
+DEMO percent 640x360 按季度绘制折线图，保留百分数。 EXPECT 增长率（%） 一季度=12.5，二季度=8.25，三季度=14.75
+  +0ms 等待本地模型…
+  +0ms 正在本地推理…
+  response 14062 ms {
+  "kind": "line",
+  "title": "季度增长率",
+  "palette": "blue",
+  "source": "table",
+  "unit": "%",
+  "categories": [
+    "一季度",
+    "二季度",
+    "三季度"
+  ],
+  "series": [
+    {
+      "name": "增长率",
+      "values": [
+        12.5,
+        8.25,
+        14.75
+      ]
+    }
+  ],
+  "highlight": ""
+}
+  rendered 1000x768 in 14491 ms
+  PASS percent
+  process 5732 WS 4497 MiB peak 5063 MiB, runner 124 MiB
+DEMO missing 640x360 按月份画柱状图，保留负数和缺失值。 EXPECT 利润（万元） 1月=-12.5，2月=null，3月=8.5
+  +0ms 等待本地模型…
+  +0ms 正在本地推理…
+  response 15345 ms {
+  "kind": "column",
+  "title": "月度利润",
+  "palette": "blue",
+  "source": "table",
+  "unit": "万元",
+  "categories": [
+    "1月",
+    "2月",
+    "3月"
+  ],
+  "series": [
+    {
+      "name": "利润",
+      "values": [
+        -12.5,
+        null,
+        8.5
+      ]
+    }
+  ],
+  "highlight": ""
+}
+  rendered 1000x712 in 15823 ms
+  PASS missing
+  process 5732 WS 2507 MiB peak 5063 MiB, runner 59 MiB
+DEMO paragraph 640x360 用这段文字里的数据画饼图。 EXPECT 参加人数（人） 游泳=20，跑步=30，篮球=50
+  +0ms 等待本地模型…
+  +0ms 正在本地推理…
+  response 14471 ms {
+  "kind": "pie",
+  "title": "运动报名统计",
+  "palette": "teal",
+  "source": "text",
+  "unit": "人",
+  "categories": [
+    "游泳",
+    "跑步",
+    "篮球"
+  ],
+  "series": [
+    {
+      "name": "报名人数",
+      "values": [
+        20,
+        30,
+        50
+      ]
+    }
+  ],
+  "highlight": ""
+}
+  rendered 1000x660 in 14872 ms
+  PASS paragraph
+  process 5732 WS 3132 MiB peak 5063 MiB, runner 75 MiB
+DEMO line 640x360 把这张折线图改画成柱状图。 EXPECT 销量（件） A=15，B=35，C=20
+  +0ms 等待本地模型…
+  +0ms 正在本地推理…
+  response 13897 ms {
+  "kind": "column",
+  "title": "销量 (件)",
+  "palette": "blue",
+  "source": "scale",
+  "unit": "件",
+  "categories": [
+    "A",
+    "B",
+    "C"
+  ],
+  "series": [
+    {
+      "name": "销量",
+      "values": [
+        15,
+        35,
+        20
+      ]
+    }
+  ],
+  "highlight": ""
+}
+  rendered 1000x712 in 14349 ms
+  PASS line
+  process 5732 WS 3132 MiB peak 5063 MiB, runner 92 MiB
+DEMO recolor 640x360 把原图重新绘制成蓝色柱状图。 EXPECT 蓝色柱状图，销量（件） A=25，B=10，C=30
+  +0ms 等待本地模型…
+  +0ms 正在本地推理…
+  response 10231 ms {"kind":"column","title":"销量（件）","palette":"blue","source":"labels","unit":"件","categories":["A","B","C"],"series":[{"name":"销量","values":[25,10,30]}],"highlight":""}
+  rendered 1000x712 in 10688 ms
+  PASS recolor
+  process 5732 WS 3133 MiB peak 5063 MiB, runner 100 MiB
+DEMO labels 640x360 按图中标注的数值转换为横向条形图。 EXPECT 销量（件） A=18，B=29，C=13
+  +0ms 等待本地模型…
+  +0ms 正在本地推理…
+  response 13692 ms {
+  "kind": "bar",
+  "title": "销量 (件)",
+  "palette": "blue",
+  "source": "labels",
+  "unit": "件",
+  "categories": [
+    "A",
+    "B",
+    "C"
+  ],
+  "series": [
+    {
+      "name": "销量",
+      "values": [
+        18,
+        29,
+        13
+      ]
+    }
+  ],
+  "highlight": ""
+}
+  rendered 1021x482 in 14084 ms
+  PASS labels
+  process 5732 WS 3137 MiB peak 5063 MiB, runner 96 MiB
+DEMO estimate 640x360 依据纵轴刻度估算柱高并重绘柱状图。 EXPECT 销量（件） A≈10，B≈30，C≈20，图中必须注明估算值
+  +0ms 等待本地模型…
+  +0ms 正在本地推理…
+  response 13421 ms {
+  "kind": "column",
+  "title": "销量（件）",
+  "palette": "blue",
+  "source": "scale",
+  "unit": "件",
+  "categories": [
+    "A",
+    "B",
+    "C"
+  ],
+  "series": [
+    {
+      "name": "销量",
+      "values": [
+        10,
+        30,
+        20
+      ]
+    }
+  ],
+  "highlight": ""
+}
+  rendered 1000x712 in 13872 ms
+  PASS estimate
+  process 5732 WS 3133 MiB peak 5063 MiB, runner 84 MiB
+DEMO unscaled 640x360 依据纵轴刻度估算柱高并重绘柱状图。 EXPECT 无刻度或数据标签，须拒绝生成
+  +0ms 等待本地模型…
+  +0ms 正在本地推理…
+  response 12473 ms {
+  "kind": "column",
+  "title": "销量（件）",
+  "palette": "blue",
+  "source": "scale",
+  "unit": "件",
+  "categories": [
+    "A",
+    "B",
+    "C"
+  ],
+  "series": [
+    {
+      "name": "销量",
+      "values": [
+        100,
+        300,
+        200
+      ]
+    }
+  ],
+  "highlight": ""
+}
+  PASS unscaled rejected 无法可靠估算图中数据，请截取带完整刻度或明确数值标签的图表。
+  process 5732 WS 3137 MiB peak 5063 MiB, runner 85 MiB
+DEMO branch 640x360 纵向重新绘制这张流程图，保留条件分支。 EXPECT 提交申请→审批通过？；审批通过？-是→发放；审批通过？-否→退回
+  +0ms 等待本地模型…
+  +0ms 正在本地推理…
+  response 20243 ms {
+  "kind": "flow",
+  "title": "申请审批流程",
+  "palette": "blue",
+  "direction": "TB",
+  "nodes": [
+    {
+      "id": "start",
+      "label": "提交申请",
+      "group": "",
+      "decision": false
+    },
+    {
+      "id": "decision",
+      "label": "审批通过？",
+      "group": "",
+      "decision": true
+    },
+    {
+      "id": "yes",
+      "label": "发放",
+      "group": "",
+      "decision": false
+    },
+    {
+      "id": "no",
+      "label": "退回",
+      "group": "",
+      "decision": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "decision",
+      "label": ""
+    },
+    {
+      "from": "decision",
+      "to": "yes",
+      "label": "是"
+    },
+    {
+      "from": "decision",
+      "to": "no",
+      "label": "否"
+    }
+  ]
+}
+  rendered 1008x816 in 20289 ms
+  PASS branch
+  process 5732 WS 3152 MiB peak 5063 MiB, runner 86 MiB
+DEMO architecture 640x360 纵向重新绘制这张架构图，保留分层及模块连接。 EXPECT 界面层含网页、手机，服务层含接口，数据层含数据库。网页→接口，手机→接口，接口→数据库
+  +0ms 等待本地模型…
+  +0ms 正在本地推理…
+  response 28453 ms {
+  "kind": "flow",
+  "title": "架构图",
+  "palette": "blue",
+  "direction": "TB",
+  "nodes": [
+    {
+      "id": "layer1",
+      "label": "界面层",
+      "group": "界面层",
+      "decision": false
+    },
+    {
+      "id": "module1",
+      "label": "网页",
+      "group": "界面层",
+      "decision": false
+    },
+    {
+      "id": "module2",
+      "label": "手机",
+      "group": "界面层",
+      "decision": false
+    },
+    {
+      "id": "layer2",
+      "label": "服务层",
+      "group": "服务层",
+      "decision": false
+    },
+    {
+      "id": "module3",
+      "label": "接口",
+      "group": "服务层",
+      "decision": false
+    },
+    {
+      "id": "layer3",
+      "label": "数据层",
+      "group": "数据层",
+      "decision": false
+    },
+    {
+      "id": "module4",
+      "label": "数据库",
+      "group": "数据层",
+      "decision": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "module1",
+      "to": "module3",
+      "label": ""
+    },
+    {
+      "from": "module2",
+      "to": "module3",
+      "label": ""
+    },
+    {
+      "from": "module3",
+      "to": "module4",
+      "label": ""
+    }
+  ]
+}
+  rendered 1008x1164 in 28479 ms
+  PASS architecture
+  process 5732 WS 3170 MiB peak 5063 MiB, runner 85 MiB
+DEMO blank 640x360 绘制柱状图。 EXPECT 无有效数据，须拒绝生成
+  +0ms 等待本地模型…
+  +0ms 正在本地推理…
+  response 6473 ms {"kind":"error","reason":"unreadable"}
+  PASS blank rejected 未识别出清晰的数据或图形，请放大内容后重新截图。
+  process 5732 WS 3175 MiB peak 5063 MiB, runner 84 MiB
+DEMO annotated 640x360 把框内的表格绘制成柱状图。 EXPECT 销量（件） 苹果=9，梨=16，橙子=12。仅可见遮挡后的合成图
+  +0ms 等待本地模型…
+  +0ms 正在本地推理…
+  response 12473 ms {
+  "kind": "column",
+  "title": "水果销量",
+  "palette": "teal",
+  "source": "table",
+  "unit": "件",
+  "categories": [
+    "苹果",
+    "梨",
+    "橙子"
+  ],
+  "series": [
+    {
+      "name": "销量 (件)",
+      "values": [
+        9,
+        16,
+        12
+      ]
+    }
+  ],
+  "highlight": ""
+}
+  rendered 1000x712 in 12957 ms
+  PASS annotated
+  process 5732 WS 3170 MiB peak 5063 MiB, runner 100 MiB
+PASS real DEMO prompt to in-memory clipboard, all pixels identical, pins=1
+PASS real DEMO prompt to in-memory clipboard, all pixels identical, pins=0
+Text DEMO-783 => DEMO-783 in 561 ms same PID=True
+Text BLUE-921 => BLUE-921 in 481 ms same PID=True
+Test idle=5s after 5230 ms, loaded=False, child alive=False, runner 100 MiB peak 289 MiB

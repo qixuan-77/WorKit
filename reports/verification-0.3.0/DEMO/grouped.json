@@ -1,0 +1,31 @@
+{
+  "kind": "grouped",
+  "title": "Model scores (%)",
+  "palette": "teal",
+  "source": "table",
+  "unit": "%",
+  "categories": [
+    "Alpha",
+    "Beta",
+    "Gamma"
+  ],
+  "series": [
+    {
+      "name": "F1",
+      "values": [
+        82,
+        91,
+        85
+      ]
+    },
+    {
+      "name": "AUC",
+      "values": [
+        89,
+        95,
+        90
+      ]
+    }
+  ],
+  "highlight": ""
+}

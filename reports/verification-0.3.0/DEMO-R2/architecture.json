@@ -1,0 +1,67 @@
+{
+  "kind": "flow",
+  "title": "架构图",
+  "palette": "blue",
+  "direction": "TB",
+  "nodes": [
+    {
+      "id": "layer1",
+      "label": "界面层",
+      "group": "界面层",
+      "decision": false
+    },
+    {
+      "id": "module1",
+      "label": "网页",
+      "group": "界面层",
+      "decision": false
+    },
+    {
+      "id": "module2",
+      "label": "手机",
+      "group": "界面层",
+      "decision": false
+    },
+    {
+      "id": "layer2",
+      "label": "服务层",
+      "group": "服务层",
+      "decision": false
+    },
+    {
+      "id": "module3",
+      "label": "接口",
+      "group": "服务层",
+      "decision": false
+    },
+    {
+      "id": "layer3",
+      "label": "数据层",
+      "group": "数据层",
+      "decision": false
+    },
+    {
+      "id": "module4",
+      "label": "数据库",
+      "group": "数据层",
+      "decision": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "module1",
+      "to": "module3",
+      "label": ""
+    },
+    {
+      "from": "module2",
+      "to": "module3",
+      "label": ""
+    },
+    {
+      "from": "module3",
+      "to": "module4",
+      "label": ""
+    }
+  ]
+}

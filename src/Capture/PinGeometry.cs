@@ -24,6 +24,18 @@ internal static class PinGeometry
         return new Rectangle(selection.Left - image.Left, selection.Top - image.Top, size.Width, size.Height);
     }
 
+    public static Rectangle Generated(Size image, Rectangle selection, Rectangle work)
+    {
+        double scale = Math.Min(1, .85 * Math.Min((double)work.Width / image.Width,
+            (double)work.Height / image.Height));
+        var size = DisplaySize(image, Math.Max(image.Width, image.Height) * scale);
+        var center = Rectangle.Intersect(selection, work);
+        if (center.IsEmpty) center = work;
+        var bounds = new Rectangle(center.X + (center.Width - size.Width) / 2,
+            center.Y + (center.Height - size.Height) / 2, size.Width, size.Height);
+        return Geometry.Move(bounds, Point.Empty, work);
+    }
+
     private static Size DisplaySize(Size original, double length)
     {
         const int maxSide = 16384, maxArea = 24 * 1024 * 1024;

@@ -1,0 +1,56 @@
+PASS new hidden Windows desktop confirmed. No SwitchDesktop or system input.
+SKIP packaged startup: another instance already present.
+Starting DEMO enabled=True, conflict=False
+Prompt shown
+PASS offset CanvasModel.Export, no pixels outside selection, canvas released
+Submitted
+In-memory delivery, changed=False
+PASS PNG and DIB memory round trips, all generated pixels identical
+Opening PinForm
+Prompt closed
+Prompt handle destroyed
+Generation finished
+Verified counts and bounds
+PASS real form, WM_SETTEXT, CPU model, memory clipboard pixels, conflict=False, pins=1, dpi=168, 24491ms
+Starting DEMO enabled=True, conflict=True
+Prompt shown
+PASS offset CanvasModel.Export, no pixels outside selection, canvas released
+Submitted
+In-memory delivery, changed=True
+Opening PinForm
+Generation finished
+Recovering manually
+In-memory delivery, changed=False
+Recovery click returned
+PASS PNG and DIB memory round trips, all generated pixels identical
+Prompt closed
+Prompt handle destroyed
+Verified counts and bounds
+PASS real form, WM_SETTEXT, CPU model, memory clipboard pixels, conflict=True, pins=1, dpi=168, 15320ms
+Starting DEMO enabled=False, conflict=False
+Prompt shown
+PASS offset CanvasModel.Export, no pixels outside selection, canvas released
+Submitted
+In-memory delivery, changed=False
+PASS PNG and DIB memory round trips, all generated pixels identical
+Prompt closed
+Prompt handle destroyed
+Generation finished
+Verified counts and bounds
+PASS real form, WM_SETTEXT, CPU model, memory clipboard pixels, conflict=False, pins=0, dpi=168, 15471ms
+Starting DEMO enabled=False, conflict=True
+Prompt shown
+PASS offset CanvasModel.Export, no pixels outside selection, canvas released
+Submitted
+In-memory delivery, changed=True
+Generation finished
+Recovering manually
+In-memory delivery, changed=False
+Recovery click returned
+PASS PNG and DIB memory round trips, all generated pixels identical
+Prompt closed
+Prompt handle destroyed
+Verified counts and bounds
+PASS real form, WM_SETTEXT, CPU model, memory clipboard pixels, conflict=True, pins=0, dpi=168, 15301ms
+PASS active CPU inference cancelled, prompt retained, engine unloaded in 454ms
+

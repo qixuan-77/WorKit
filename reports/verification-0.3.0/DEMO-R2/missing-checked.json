@@ -1,0 +1,23 @@
+{
+  "Kind": "column",
+  "Categories": [
+    "1月",
+    "2月",
+    "3月"
+  ],
+  "Series": [
+    {
+      "Name": "利润",
+      "Values": [
+        -12.5,
+        null,
+        8.5
+      ]
+    }
+  ],
+  "Unit": "万元",
+  "Estimated": false,
+  "Highlight": "",
+  "Title": "月度利润",
+  "Palette": "blue"
+}

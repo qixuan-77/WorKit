@@ -1,0 +1,22 @@
+Thread (0x4208):
+  [Native Frames]
+  System.Windows.Forms.Primitives.il!Windows.Win32.PInvoke.DestroyWindow(value class Windows.Win32.Foundation.HWND)
+  System.Windows.Forms.il!System.Windows.Forms.NativeWindow.DestroyHandle()
+  System.Windows.Forms.il!System.Windows.Forms.Form.WmNCDestroy(value class System.Windows.Forms.Message&)
+  System.Windows.Forms.il!System.Windows.Forms.Form.WndProc(value class System.Windows.Forms.Message&)
+  WorKit!WorKit.PinForm.WndProc(value class System.Windows.Forms.Message&)
+  System.Windows.Forms.il!System.Windows.Forms.NativeWindow.Callback(value class Windows.Win32.Foundation.HWND,unsigned int32,value class Windows.Win32.Foundation.WPARAM,value class Windows.Win32.Foundation.LPARAM)
+  System.Windows.Forms.Primitives.il!Windows.Win32.PInvoke.DestroyWindow(value class Windows.Win32.Foundation.HWND)
+  System.Windows.Forms.il!System.Windows.Forms.NativeWindow.DestroyHandle()
+  System.Windows.Forms.il!System.Windows.Forms.Control.DestroyHandle()
+  System.Windows.Forms.il!System.Windows.Forms.Control.Dispose(bool)
+  System.Windows.Forms.il!System.Windows.Forms.Form.Dispose(bool)
+  WorKit!WorKit.PinForm.Dispose(bool)
+  System.ComponentModel.Primitives.il!System.ComponentModel.Component.Dispose()
+  System.Windows.Forms.il!System.Windows.Forms.Form.WmClose(value class System.Windows.Forms.Message&)
+  System.Windows.Forms.il!System.Windows.Forms.Form.WndProc(value class System.Windows.Forms.Message&)
+  WorKit!WorKit.PinForm.WndProc(value class System.Windows.Forms.Message&)
+  System.Windows.Forms.il!System.Windows.Forms.NativeWindow.Callback(value class Windows.Win32.Foundation.HWND,unsigned int32,value class Windows.Win32.Foundation.WPARAM,value class Windows.Win32.Foundation.LPARAM)
+  ?!?
+  System.Private.Windows.Core.il!Windows.Win32.PInvokeCore.SendMessage(!!0,value class Windows.Win32.MessageId,value class Windows.Win32.Foundation.WPARAM,value class Windows.Win32.Foundation.LPARAM)
+  System.Windows.Forms.il!System.Windows.Forms.Form.Close()

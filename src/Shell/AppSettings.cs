@@ -5,7 +5,7 @@ namespace WorKit;
 internal enum PanelPosition { Right, Left, Top, Bottom, Center }
 
 internal sealed record AppSettings(Hotkey Capture, Hotkey History, bool Recording,
-    int MaxCount, int MaxMiB, PanelPosition Position)
+    int MaxCount, int MaxMiB, PanelPosition Position, bool AiPin = true)
 {
     public static AppSettings Default => new(Hotkey.Default, Hotkey.History, true, 200, 256, PanelPosition.Right);
     public long MaxBytes => (long)MaxMiB << 20;
@@ -24,7 +24,7 @@ internal sealed record AppSettings(Hotkey Capture, Hotkey History, bool Recordin
 internal sealed class SettingsFile(string? directory, string appDirectory)
 {
     private sealed record Document(int Version, string Capture, string History, bool Recording,
-        int MaxCount, int MaxMiB, string Position);
+        int MaxCount, int MaxMiB, string Position, bool AiPin = true);
 
     private readonly string? _path = directory == null ? null : Path.Combine(directory, "WorKit.settings.json");
     private bool _protected;
@@ -44,7 +44,7 @@ internal sealed class SettingsFile(string? directory, string appDirectory)
                     !Hotkey.TryParse(doc.Capture, out var capture) || !Hotkey.TryParse(doc.History, out var history) ||
                     !Enum.TryParse<PanelPosition>(doc.Position, out var position))
                     throw new InvalidDataException();
-                var settings = new AppSettings(capture, history, doc.Recording, doc.MaxCount, doc.MaxMiB, position);
+                var settings = new AppSettings(capture, history, doc.Recording, doc.MaxCount, doc.MaxMiB, position, doc.AiPin);
                 if (!settings.ValidLimits) throw new InvalidDataException();
                 return settings;
             }
@@ -76,7 +76,7 @@ internal sealed class SettingsFile(string? directory, string appDirectory)
         if (_protected || !settings.ValidLimits || _path == null || directory == null) throw new InvalidDataException();
         Directory.CreateDirectory(directory);
         var value = new Document(1, settings.Capture.ToString(), settings.History.ToString(),
-            settings.Recording, settings.MaxCount, settings.MaxMiB, settings.Position.ToString());
+            settings.Recording, settings.MaxCount, settings.MaxMiB, settings.Position.ToString(), settings.AiPin);
         string temp = _path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {

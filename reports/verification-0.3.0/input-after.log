@@ -1,0 +1,62 @@
+PASS ShellTests.Run
+PASS HistoryTests.Run
+PASS ClipboardIoTests.Run
+PASS LayoutTests.Run
+DEMO 200 rows, 196 scroll/render steps in 372 ms.
+DEMO 150 off-screen panel lifetimes, GDI objects 48 -> 50.
+DEMO interface renders: D:\codex_workspace\WorKit\tests\bin\Release\net10.0-windows\win-x64\demo-c41c3d565ece4123a0b1265a0264adfe
+PASS InterfaceTests.Run
+PASS EditingTests.Run
+PASS Program.ScreenLayout
+PASS Program.Output
+PASS Program.Toolbar
+PASS Program.CopySelection
+PASS PinGeometryTests.Run
+OCR fixtures: D:\codex_workspace\WorKit\tests\bin\Release\net10.0-windows\win-x64\fixtures\20261219-104116-8594212
+OCR mixed (430x174, 382 ms)
+  原文「软件测试，Windows 2026\n编号 583729\nHello World! 中文识别。」
+  识别「软件测试，Windows 2026\n编号 583729\nHello World！ 中文识别。」
+  存在差异，以上保留原始标点、空格和换行
+OCR mosaic (430x174, 307 ms)
+  原文「软件测试，Windows 2026\nHello World! 中文识别。」
+  识别「软件测试，Windows 2026\nHello World！ 中文识别。」
+  存在差异，以上保留原始标点、空格和换行
+OCR blank (230x68, 91 ms)
+  原文「」
+  识别「」
+  逐字一致
+OCR dark (326x188, 303 ms)
+  原文「Project report 2048\n中文连续文字\n工具 Office 365 示例\nFile2026」
+  识别「Project report 2048\n中文连续文字\n工具 Office 365 示例\nFile2026」
+  逐字一致
+OCR gradient (380x76, 212 ms)
+  原文「ScreenTest2026中文识别」
+  识别「ScreenTest2026中文识别」
+  逐字一致
+PASS OcrTests.Run
+Loaded locally: WorKit.dll
+Loaded locally: coreclr.dll
+Loaded locally: onnxruntime.dll
+Loaded locally: Microsoft.ML.OnnxRuntime.dll
+System dependency: C:\WINDOWS\SYSTEM32\VCRUNTIME140.dll 14.50.35719.0
+System dependency: C:\WINDOWS\SYSTEM32\VCRUNTIME140_1.dll 14.50.35719.0
+System dependency: C:\WINDOWS\SYSTEM32\MSVCP140.dll 14.50.35719.0
+System dependency: C:\WINDOWS\SYSTEM32\MSVCP140_1.dll 14.50.35719.0
+PASS Program.RuntimePaths
+FAIL AiServiceTests.Run System.Exception: Cancelled repair marked a damaged model ready
+   at WorKit.AiServiceTests.CheckAsync() in D:\codex_workspace\WorKit\tests\AiServiceTests.cs:line 109
+   at WorKit.AiServiceTests.Run() in D:\codex_workspace\WorKit\tests\AiServiceTests.cs:line 49
+   at WorKit.Program.Main(String[] args) in D:\codex_workspace\WorKit\tests\Program.cs:line 23
+DEMO model store: HTTP error, cancel, resume, retry, SHA-256, update and delete
+DEMO AI settings: D:\codex_workspace\WorKit\tests\bin\Release\net10.0-windows\win-x64\demo-settings-9dd4539a68744ca9b0510cc28b9d2e9d\ai-settings.png
+PASS AiSettingsTests.Run
+DEMO WM_CHAR length=1 enabled=True
+DEMO EM_REPLACESEL clear length=0 enabled=False
+DEMO WM_SETTEXT length=5 enabled=True
+DEMO WM_SETTEXT blank length=1 enabled=False
+DEMO EM_REPLACESEL length=5 enabled=True
+DEMO AI capture controls and simulated delivery: D:\codex_workspace\WorKit\tests\bin\Release\net10.0-windows\win-x64\ai-capture-DEMO-61190fa9ce6d43fe9e5e15338063c5ec
+PASS AiCaptureTests.Run
+PASS ChartTests.Run
+PASS ChartEvidenceTests.Run
+PASS DiagramEvidenceTests.Run

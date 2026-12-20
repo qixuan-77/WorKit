@@ -12,7 +12,9 @@ internal static class OcrEngine
 
     public static string Read(Bitmap image) => Read(image, CancellationToken.None);
 
-    public static string Read(Bitmap image, CancellationToken cancellation)
+    public static string Read(Bitmap image, CancellationToken cancellation) => Read(image, cancellation, null);
+
+    internal static string Read(Bitmap image, CancellationToken cancellation, Action<Rectangle, string>? onWord)
     {
         if (image.Width < 3 || image.Height < 3) return "";
         cancellation.ThrowIfCancellationRequested();
@@ -43,7 +45,11 @@ internal static class OcrEngine
             {
                 cancellation.ThrowIfCancellationRequested();
                 string text = Recognize(image, box, recognizer, run, alphabet);
-                if (text.Length > 0) words.Add(text);
+                if (text.Length > 0)
+                {
+                    words.Add(text);
+                    onWord?.Invoke(box, text);
+                }
             }
             if (words.Count > 0) lines.Add(string.Join(" ", words));
         }

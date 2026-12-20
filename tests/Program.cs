@@ -5,15 +5,31 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args is ["--ai-isolated", var profile, var fixtures])
+            return AiIsolated.Run(profile, fixtures);
+        if (args is ["--ai-demo-desktop", var demoProfile, var samples])
+            return AiIsolated.RunDesktop(demoProfile, samples);
+        if (args is ["--ai-desktop-worker", var desktop])
+            return AiIsolated.Worker(desktop);
+        if (args is ["--ai-install-replay", var source, var target])
+            return Task.Run(() => AiInstallReplay.RunAsync(source, target)).GetAwaiter().GetResult();
+        if (args is ["--ai-install-resume", var cache, var fresh])
+            return Task.Run(() => AiInstallReplay.ResumeAsync(cache, fresh)).GetAwaiter().GetResult();
+        if (args is ["--ai-lifetime", var modelRoot])
+            return Task.Run(() => AiVerification.LifetimeAsync(modelRoot)).GetAwaiter().GetResult();
         int errors = 0;
         if (args is ["--binding"]) Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
         Console.OutputEncoding = System.Text.Encoding.UTF8;
+        if (args is ["--ai-real", var root, var report, ..])
+            return Task.Run(() => AiVerification.RunAsync(root, report, args.Skip(3).ToArray())).GetAwaiter().GetResult();
         if (args is ["--binding"]) return BindingTests.Run();
         if (args is ["--render"]) { InterfaceTests.Run(); return 0; }
         foreach (Action run in new Action[] { ShellTests.Run, HistoryTests.Run, ClipboardIoTests.Run,
                      LayoutTests.Run, InterfaceTests.Run, EditingTests.Run, ScreenLayout, Output,
-                     Toolbar, CopySelection, PinGeometryTests.Run, OcrTests.Run, RuntimePaths })
+                     Toolbar, CopySelection, PinGeometryTests.Run, OcrTests.Run, RuntimePaths,
+                     AiServiceTests.Run, AiSettingsTests.Run, AiCaptureTests.Run, ChartTests.Run, ChartEvidenceTests.Run,
+                     DiagramEvidenceTests.Run })
         {
             var name = run.Method.DeclaringType!.Name + "." + run.Method.Name;
             try { run(); Console.WriteLine("PASS " + name); }
@@ -67,8 +83,8 @@ internal static class Program
 
     private static void VerifyToolbarTargets()
     {
-        int[] centers = [24,60,96,132,168,204,240,283,319,362,398,441,477,513];
-        string[] actions = ["取消 Esc", "浮窗并复制", "复制图片 Ctrl+C"];
+        int[] centers = [24,60,96,132,168,204,240,283,319,362,398,441,477,513,549];
+        string[] actions = ["取消 Esc", "浮窗并复制", "请先在设置中下载 AI 模型", "复制图片 Ctrl+C"];
         var bar = new EditBar();
         foreach (var dpi in new[] { 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f })
         foreach (var tool in new[] { Tool.Select, Tool.Pen, Tool.Text, Tool.Mosaic })
@@ -78,7 +94,7 @@ internal static class Program
             bar.Choose((int)tool);
             var area = new Rectangle(-1920,-1080,1920,1080);
             bar.Arrange(new Display(area,dpi), area);
-            if (bar.Bounds.Size != new Size(Px(538), Px(tool == Tool.Select ? 46 : 84)))
+            if (bar.Bounds.Size != new Size(Px(574), Px(tool == Tool.Select ? 46 : 84)))
                 throw new Exception($"Wrong toolbar size at {dpi}x");
             for (int i = 0; i < centers.Length; i++)
             {
@@ -95,7 +111,7 @@ internal static class Program
                 if (bar.Hit(At(24 + 32*i,62)) != (tool is Tool.Select or Tool.Mosaic ? -1 : 20+i))
                     throw new Exception($"Color target {i} for {tool} at {dpi}x");
             for (int i = 0; i < 4; i++)
-                if (bar.Hit(At(372 + 45*i,62)) != (tool == Tool.Select ? -1 : 30+i))
+                if (bar.Hit(At(408 + 45*i,62)) != (tool == Tool.Select ? -1 : 30+i))
                     throw new Exception($"Parameter target {i} for {tool} at {dpi}x");
         }
     }

@@ -1,0 +1,13 @@
+Branch feature/ai-generate, revision before local changes 8cf71c6
+PowerShell 7.7.0
+CPU 13th Gen Intel(R) Core(TM) i9-13900HX, processors 32
+OS Microsoft Windows NT 10.0.26300.0, GC available bytes 16907100160
+Version 0.3.0
+ZIP 89657946 bytes, SHA-256 3672B0522423F5D87DC66D5B0F14AAE87CE768D1867C5D68366E62683F5E7EF0
+Files 277, total 195025904 bytes, runtime files 23
+Excluded matches 0
+Tests 19, real fixtures 14, rendered 12
+Git-tracked GGUF 0
+Model:
+mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf 453974304 30BA2C7DD3127A4561B6CBA9D13D0F711C91BDB38742E2F56D73C8CB596BD06D
+Qwen3VL-4B-Instruct-Q4_K_M.gguf 2497281664 66358CB18BB6B3B1B6675AA412C7A88EF01D228F481184D13668E5201C730A0A

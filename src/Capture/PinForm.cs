@@ -42,13 +42,18 @@ internal sealed class PinForm : Form
 
     private static Rectangle[] WorkAreas() => Screen.AllScreens.Select(s => s.WorkingArea).ToArray();
 
+    internal void PreparePicture(Bitmap image, Rectangle selection)
+    {
+        Bounds = PinGeometry.KeepVisible(PinGeometry.Initial(selection), WorkAreas());
+        picture = image;
+    }
+
     public void ShowPicture(Bitmap image, Rectangle selection)
     {
-        picture = image;
         try
         {
-            var bounds = PinGeometry.KeepVisible(PinGeometry.Initial(selection), WorkAreas());
-            Bounds = bounds;
+            PreparePicture(image, selection);
+            var bounds = Bounds;
             Show();
             Bounds = bounds;
             Update();
